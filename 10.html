@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 10. 컴팩트성 (Heine–Borel 정리)</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  h1{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 10단계 · 위상적 구조</div>
+  <h1>10. 컴팩트성 (Heine–Borel 정리)</h1>
+
+  <div class="lead">
+    해석학에서 <b>컴팩트(Compact)</b> 개념은 유한 집합이 가진 좋은 성질들을 무한 집합으로 확장하기 위한 장치입니다. 
+    "무한히 쪼개진 덮개들 중 아주 일부(유한 개)만 골라도 집합 전체를 덮을 수 있는가?"라는 질문에 답하며, 이는 함수의 연속적 성질이 '붕괴'되지 않도록 지탱해 주는 뼈대가 됩니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>열린 덮개(Open Cover)와 유한 부분 덮개의 정의를 정확히 설명한다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>하이네-보렐 정리를 통해 유클리드 공간에서의 컴팩트성을 판정한다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>컴팩트 집합의 연속 사상은 항상 컴팩트임을 증명한다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>볼차노-바이어슈트라스 정리가 컴팩트성과 맺는 관계를 이해한다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : "무한 수열은 항상 수렴하는 부분 수열을 가질까?"라는 질문으로 집합의 '갇힌(Bounded)' 성질을 논한다.</li>
+    <li><b>탐구 1</b> : 위상적 정의(Open Cover) 학습: 임의의 열린 덮개가 유한 부분 덮개를 가질 때 컴팩트라 한다.</li>
+    <li><b>탐구 2</b> : 하이네-보렐 정리: $\mathbb{R}^n$에서 $K$가 컴팩트 $\iff$ $K$는 유계인 닫힌 집합(Closed and Bounded).</li>
+    <li><b>정리</b> : 컴팩트 집합 위에서 정의된 연속함수가 왜 최대-최소값을 가질 수밖에 없는지 논리적으로 연결한다.</li>
+    <li><b>확장</b> : 유계가 아닌 구간(예: $[0, \infty)$)이나 열린 구간(예: $(0, 1)$)이 왜 컴팩트가 아닌지 반례를 분석한다.</li>
+  </ol>
+
+  <h2>2. 개념 상세 설명</h2>
+
+  <div class="concept">
+    <h3>개념 1. 열린 덮개와 컴팩트성</h3>
+    <p>
+      집합 $K \subseteq \mathbb{R}$의 <b>열린 덮개(Open Cover)</b>란 그 합집합이 $K$를 포함하는 열린 집합들의 모임 $\{G_\alpha\}$를 말한다.
+      이때, $K$가 <b>컴팩트</b>하다는 것은 다음과 같다.
+    </p>
+    <div class="formula">
+      $K$의 임의의 열린 덮개 $\{G_\alpha\}$에 대하여, $K \subseteq \bigcup_{i=1}^n G_{\alpha_i}$를 만족하는 <b>유한 개</b>의 집합이 존재한다.
+    </div>
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. 하이네-보렐 정리 (Heine–Borel Theorem)</h3>
+    <p>실수계 $\mathbb{R}$(또는 $\mathbb{R}^n$)의 부분집합 $K$에 대하여 다음은 동치이다.</p>
+    <div class="formula">
+      $$K \text{ 는 컴팩트(Compact)이다.} \iff K \text{ 는 유계(Bounded)이고 닫힌(Closed) 집합이다.}$$
+    </div>
+    <p>※ 주의: 이 정리는 무한 차원 공간에서는 성립하지 않을 수 있습니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 3. 연속함수와 컴팩트성</h3>
+    <p>컴팩트성은 연속함수에 의해 보존되는 성질입니다.</p>
+    <ul>
+      <li>$f$가 연속이고 $K$가 컴팩트이면, 함숫값의 집합 $f(K)$도 컴팩트이다.</li>
+      <li>따라서 $f(K)$는 유계이고 닫힌 집합이므로, 반드시 <b>최대값과 최소값</b>을 포함한다. (최대-최소 정리의 근거)</li>
+    </ul>
+  </div>
+
+  <h2>3. Graph 및 시각적 이해</h2>
+  <div class="two-col">
+    <div class="graph-box">
+      <h3>시각화 1. 열린 덮개와 유한 부분 덮개</h3>
+      
+      <svg viewBox="0 0 400 150" width="100%">
+        <line x1="100" y1="100" x2="300" y2="100" stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+        <text x="180" y="125" fill="#1e293b" font-weight="bold">컴팩트 집합 K</text>
+        <ellipse cx="120" cy="80" rx="40" ry="20" fill="#3b82f6" fill-opacity="0.2" stroke="#3b82f6"/>
+        <ellipse cx="180" cy="70" rx="50" ry="25" fill="#10b981" fill-opacity="0.2" stroke="#10b981"/>
+        <ellipse cx="260" cy="85" rx="60" ry="30" fill="#f59e0b" fill-opacity="0.2" stroke="#f59e0b"/>
+        <text x="50" y="40" fill="#475569" font-size="12">무수히 많은 덮개들 중 유한 개로 충분!</text>
+      </svg>
+      <p class="small">임의의 복잡한 덮개(Cover)가 와도, 단 몇 조각(Finite)만으로 $K$를 완벽히 덮을 수 있는 상태입니다.</p>
+    </div>
+
+    <div class="graph-box">
+      <h3>시각화 2. 반례: (0, 1)이 컴팩트가 아닌 이유</h3>
+      <p class="small">덮개 $G_n = (1/n, 1)$을 잡으면, $n$을 무한히 키워도 유한 개의 합으로는 0 근처를 덮을 수 없습니다.</p>
+      
+      <svg viewBox="0 0 400 80" width="100%">
+        <line x1="50" y1="40" x2="350" y2="40" stroke="#94a3b8" stroke-dasharray="4"/>
+        <circle cx="50" cy="40" r="4" fill="white" stroke="#ef4444"/>
+        <line x1="80" y1="40" x2="350" y2="40" stroke="#3b82f6" stroke-width="4"/>
+        <text x="40" y="70" fill="#ef4444" font-size="12">0 지점을 못 덮음</text>
+      </svg>
+    </div>
+  </div>
+
+  <h2>4. 주요 판정 정리</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>집합 $S$</th>
+        <th>유계?</th>
+        <th>닫힘?</th>
+        <th>컴팩트 여부</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>$[0, 10]$</td>
+        <td>Yes</td>
+        <td>Yes</td>
+        <td><b>Compact</b></td>
+      </tr>
+      <tr>
+        <td>$(0, 1)$</td>
+        <td>Yes</td>
+        <td>No</td>
+        <td>Not Compact</td>
+      </tr>
+      <tr>
+        <td>$[0, \infty)$</td>
+        <td>No</td>
+        <td>Yes</td>
+        <td>Not Compact</td>
+      </tr>
+      <tr>
+        <td>$\{1, 2, 3\}$ (유한집합)</td>
+        <td>Yes</td>
+        <td>Yes</td>
+        <td><b>Compact</b></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 실수계에서 컴팩트 집합이기 위한 필요충분조건 2가지는?</div>
+    <div class="answer-box"><b>정답</b> : 유계(Bounded)이고 닫힌 집합(Closed set)이어야 함.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 집합 $S = (2, 5]$는 컴팩트인가? 그 이유는?</div>
+    <div class="answer-box"><b>정답</b> : 아니오. 2를 포함하지 않는 열린 집합이므로 닫힌 집합이 아님.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. "모든 유계인 수열은 수렴하는 부분 수열을 갖는다"는 정리의 이름은?</div>
+    <div class="answer-box"><b>정답</b> : 볼차노-바이어슈트라스 (Bolzano-Weierstrass) 정리</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. 자연수 집합 $\mathbb{N}$은 컴팩트인가?</div>
+    <div class="solution">닫힌 집합이지만 위로 유계가 아니다.</div>
+    <div class="answer-box"><b>정답</b> : 아니오</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 공집합이 아닌 컴팩트 집합 $K$에 대하여 $\sup K$와 $\inf K$는 항상 $K$에 속하는가?</div>
+    <div class="answer-box"><b>정답</b> : 예 (닫힌 집합은 자신의 집적점을 포함하므로)</div>
+  </div>
+
+  <h2>6. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 컴팩트 집합 $K$의 닫힌 부분집합 $F$는 항상 컴팩트임을 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $f(x) = \frac{1}{x^2+1}$일 때, 실수 전체 집합 $\mathbb{R}$의 상 $f(\mathbb{R})$은 컴팩트인가?</div>
+    <div class="solution">$f(\mathbb{R}) = (0, 1]$ 이다. 닫힌 집합이 아니므로 컴팩트가 아니다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 컴팩트 집합 위에서 연속인 함수는 반드시 균등연속(Uniformly Continuous)임을 말하는 정리의 이름은?</div>
+    <div class="answer-box"><b>정답</b> : 하이네-칸토어 (Heine-Cantor) 정리</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. 두 컴팩트 집합의 합집합 $K_1 \cup K_2$는 항상 컴팩트임을 열린 덮개 정의를 사용하여 보이시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 유계가 아닌 집합 $S$에서 $S$를 덮으면서 유한 부분 덮개를 갖지 않는 열린 덮개의 예를 하나 드시오.</div>
+    <div class="answer-box"><b>정답</b> : \(\mathbb{R}\)에 대해 \(G_n = (-n, n)\)</div>
+  </div>
+
+  <h2>7. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 하이네-보렐 정리를 사용하여 '최대-최소 정리'를 엄밀히 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 축소구간 정리(Nested Intervals Theorem)를 사용하여 하이네-보렐 정리의 한 방향을 증명하는 논리를 서술하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 거리 공간(Metric Space)에서 '순차적 컴팩트(Sequentially Compact)'와 '컴팩트'가 동치임을 논하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. '임의의 컴팩트 집합 $K$와 $K$에 속하지 않는 점 $p$ 사이에는 서로 소인 열린 집합 $U, V$가 존재한다'는 사실을 통해 컴팩트 집합이 Hausdorff 공간에서 닫혀 있음을 보이시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 유한 차원 벡터 공간의 단위 구(Unit Sphere)가 컴팩트인 것과 공간의 차원이 유한한 것이 동치임을 설명하시오. (Riesz's Lemma 관련)</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 10단계를 완료하셨습니다. 이제 여러분은 해석학의 가장 중요한 위상적 토대를 정복하셨습니다. <br>
+    다음 11단계에서는 드디어 <b>미분계수의 정의와 미분가능성</b>의 세계로 들어갑니다.
+  </div>
+</div>
+</body>
+</html>

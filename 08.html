@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 08. 연속 함수의 성질 (중간값 정리)</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  h1{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 8단계 · 연속함수의 전역적 성질</div>
+  <h1>08. 연속 함수의 성질 (중간값 정리)</h1>
+
+  <div class="lead">
+    함수가 국소적(한 점)으로 연속이면, 닫힌 구간 전체에서는 매우 강력한 성질들을 가집니다. 
+    그 중 <b>중간값 정리(Intermediate Value Theorem)</b>는 연속함수의 '연결성'을 보장하며, 비선형 방정식의 해의 존재성을 증명하는 가장 근본적인 도구입니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>중간값 정리의 정확한 가정과 결론을 기술할 수 있다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>실수의 완비성 공리를 사용하여 중간값 정리를 증명하는 논리를 이해한다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>중간값 정리를 활용하여 구간 내 해의 존재성을 판정한다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>볼차노 정리(Bolzano's Theorem)가 중간값 정리의 특수 케이스임을 이해한다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : "문 문지방을 넘지 않고 방 안에서 방 밖으로 나갈 수 있는가?"라는 비유로 연속성의 전역적 성질을 환기한다.</li>
+    <li><b>탐구 1</b> : 중간값 정리의 서술: $f(a)$와 $f(b)$ 사이의 임의의 $k$에 대하여 $f(c)=k$인 $c$가 존재함.</li>
+    <li><b>탐구 2</b> : 증명의 핵심 아이디어: 집합 $S = \{x \in [a, b] \mid f(x) < k\}$를 설정하고 $c = \sup S$임을 보이기.</li>
+    <li><b>정리</b> : 중간값 정리가 성립하지 않는 반례(불연속 함수, 유리수 집합 내의 함수)를 분석한다.</li>
+    <li><b>적용</b> : 이분법(Bisection Method)의 원리를 이해하고 실제 방정식의 근을 추적한다.</li>
+  </ol>
+
+  <h2>2. 개념 상세 설명</h2>
+
+  <div class="concept">
+    <h3>개념 1. 중간값 정리 (IVT)</h3>
+    <p>
+      함수 $f$가 닫힌 구간 $[a, b]$에서 연속이고 $f(a) \ne f(b)$일 때, $f(a)$와 $f(b)$ 사이의 임의의 값 $k$에 대하여 다음을 만족하는 $c$가 $(a, b)$에 적어도 하나 존재한다.
+    </p>
+    <div class="formula">
+      $$f(c) = k \quad (a < c < b)$$
+    </div>
+    <p><b>주의:</b> 반드시 '닫힌 구간'에서 '연속'이어야 한다는 두 가정이 충족되어야 합니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. 볼차노 정리 (Bolzano's Theorem)</h3>
+    <p>중간값 정리의 가장 흔한 응용으로, 양 끝점의 함숫값 부호가 다르면 그 사이에 해가 존재한다는 정리입니다.</p>
+    <div class="formula">
+      $$f(a) \cdot f(b) < 0 \implies \exists c \in (a, b) \text{ s.t. } f(c) = 0$$
+    </div>
+  </div>
+
+  <div class="concept">
+    <h3>개념 3. 증명에 필요한 완비성 (Completeness)</h3>
+    <p>유리수 집합 $\mathbb{Q}$ 위에서는 중간값 정리가 성립하지 않습니다. 예를 들어 $f(x)=x^2-2$는 $f(1)=-1, f(2)=2$이지만 $f(c)=0$인 $c=\sqrt{2}$가 유리수에 없기 때문입니다. 따라서 이 정리는 실수의 <b>완비성 공리</b>에 의존합니다.</p>
+  </div>
+
+  <h2>3. Graph 및 시각적 이해</h2>
+  <div class="two-col">
+    <div class="graph-box">
+      <h3>시각화 1. 중간값 정리의 기하학적 의미</h3>
+      
+      <svg viewBox="0 0 400 200" width="100%">
+        <line x1="30" y1="180" x2="380" y2="180" stroke="#94a3b8" stroke-width="1"/>
+        <line x1="30" y1="180" x2="30" y2="20" stroke="#94a3b8" stroke-width="1"/>
+        <path d="M 60 140 Q 150 160 250 60 T 350 40" fill="none" stroke="#3b82f6" stroke-width="3"/>
+        <line x1="30" y1="100" x2="380" y2="100" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5"/>
+        <text x="340" y="90" fill="#d97706" font-weight="bold">y = k</text>
+        <circle cx="60" cy="140" r="4" fill="#1e293b"/>
+        <text x="55" y="195" fill="#1e293b">a</text>
+        <circle cx="350" cy="40" r="4" fill="#1e293b"/>
+        <text x="345" y="195" fill="#1e293b">b</text>
+        <circle cx="195" cy="100" r="5" fill="#ef4444"/>
+        <line x1="195" y1="100" x2="195" y2="180" stroke="#ef4444" stroke-dasharray="2"/>
+        <text x="190" y="195" fill="#ef4444" font-weight="bold">c</text>
+      </svg>
+      <p class="small">수평선 $y=k$가 함수 그래프와 적어도 한 번은 교차해야 함을 보여줍니다.</p>
+    </div>
+
+    <div class="graph-box">
+      <h3>시각화 2. 불연속 시의 반례</h3>
+      <p class="small">함수가 중간에 끊어져 있다면, 함숫값이 $k$를 "점프"하여 지나갈 수 있으므로 $f(c)=k$인 지점이 없을 수 있습니다.</p>
+      <svg viewBox="0 0 400 120" width="100%">
+        <path d="M 50 100 L 180 100" stroke="#3b82f6" stroke-width="3"/>
+        <path d="M 180 40 L 320 40" stroke="#3b82f6" stroke-width="3"/>
+        <line x1="0" y1="70" x2="400" y2="70" stroke="#f59e0b" stroke-dasharray="3"/>
+        <text x="10" y="65" fill="#d97706" font-size="12">k 지점</text>
+      </svg>
+    </div>
+  </div>
+
+  <h2>4. 각각의 개념 예시 문제</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>조건</th>
+        <th>함수 $f(x)$</th>
+        <th>구간</th>
+        <th>판단 결과</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>연속성 결여</td>
+        <td>$\text{sgn}(x)$</td>
+        <td>$[-1, 1]$</td>
+        <td>$f(c)=0.5$인 $c$ 없음</td>
+      </tr>
+      <tr>
+        <td>볼차노 정리</td>
+        <td>$x^2 - 3$</td>
+        <td>$[1, 2]$</td>
+        <td>$f(1)=-2, f(2)=1$이므로 해 존재</td>
+      </tr>
+      <tr>
+        <td>열린 구간</td>
+        <td>$1/x$</td>
+        <td>$(0, 1]$</td>
+        <td>연속이지만 $x \to 0$에서 발산하므로 주의</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 중간값 정리가 성립하기 위해 함수 $f$가 구간 $[a, b]$에서 반드시 갖추어야 하는 전제 조건은?</div>
+    <div class="answer-box"><b>정답</b> : 연속성 (Continuity)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $f(1)=-5, f(5)=10$이고 $f$가 연속일 때, $f(c)=0$인 $c$가 구간 $(1, 5)$에 존재함을 보장하는 정리는?</div>
+    <div class="answer-box"><b>정답</b> : 중간값 정리 (또는 볼차노 정리)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 중간값 정리는 $f(c)=k$를 만족하는 $c$의 '개수'를 알려주는가, '존재 여부'를 알려주는가?</div>
+    <div class="answer-box"><b>정답</b> : 존재 여부 (적어도 하나 존재)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. 실수가 아닌 유리수 집합에서 중간값 정리가 성립하지 않는 근본적인 이유는?</div>
+    <div class="answer-box"><b>정답</b> : 유리수 집합은 완비성(공간의 메워짐)이 없기 때문 (중간에 구멍이 있음)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. $f(x) = x^3 + x - 1$은 구간 $[0, 1]$에서 해를 가지는가?</div>
+    <div class="solution">$f(0)=-1, f(1)=1$. 부호가 바뀌므로 해 존재.</div>
+    <div class="answer-box"><b>정답</b> : 예</div>
+  </div>
+
+  <h2>6. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 모든 실수에서 연속인 함수 $f$에 대해 $f(1)=3, f(2)=1, f(3)=4$일 때, $f(c)=2$인 $c$는 적어도 몇 개 존재하는가?</div>
+    <div class="solution">$[1, 2]$ 사이에서 3과 1 사이인 2를 한 번 지나고, $[2, 3]$ 사이에서 1과 4 사이인 2를 한 번 지난다.</div>
+    <div class="answer-box"><b>정답</b> : 2개</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 지구상에서 서로 정반대 편에 있으면서 온도가 정확히 같은 두 지점이 존재함을 중간값 정리로 설명하시오.</div>
+    <div class="solution">$g(\theta) = T(\theta) - T(\theta + \pi)$ 함수를 정의하고 $g(0)$과 $g(\pi)$의 부호가 다름을 이용한다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $f$가 $[0, 1]$에서 연속이고 $f(0)=f(1)$이면, $f(c) = f(c + 1/2)$인 $c \in [0, 1/2]$이 존재함을 보이시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. 중간값 정리를 이용하여 모든 홀수 차수 다항식은 적어도 하나의 실근을 가짐을 증명하는 아이디어를 쓰시오.</div>
+    <div class="solution">$x \to \infty$와 $x \to -\infty$일 때의 극한값이 서로 반대 부호임을 이용한다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. $f$가 $[a, b]$에서 연속이고 $f(x)$의 값이 항상 정수이면, $f$는 무엇인가?</div>
+    <div class="answer-box"><b>정답</b> : 상수함수 (정수와 정수 사이의 값을 가질 수 없으므로 값이 변할 수 없음)</div>
+  </div>
+
+  <h2>7. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 완비성 공리(상한 공리)를 사용하여 중간값 정리를 엄밀하게 증명하시오.</div>
+    <div class="solution">$S = \{x \in [a, b] \mid f(x) < k\}$라 하고 $c = \sup S$라 둔 뒤, $f(c) < k$와 $f(c) > k$가 모두 모순임을 보인다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $f: [0, 1] \to [0, 1]$이 연속이면 $f(c)=c$인 점이 존재한다는 '브라우어르 고정점 정리(1차원)'를 중간값 정리로 증명하시오.</div>
+    <div class="solution">$g(x) = f(x) - x$로 잡고 $g(0) \ge 0, g(1) \le 0$임을 이용한다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 'Darboux의 정리': 미분가능한 함수의 도함수 $f'$은 비록 연속이 아닐지라도 중간값 성질을 만족함을 논하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. 중간값 성질(IVP)을 만족하지만 모든 점에서 불연속인 함수의 예를 드시오. (Conway base 13 함수 등)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 연속함수 $f$가 일대일(one-to-one)이면 $f$는 반드시 엄격한 단조 함수(strictly monotonic)임을 중간값 정리를 이용해 증명하시오.</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 8단계를 완료하셨습니다. 연속성의 전역적 힘을 이해하셨습니다. <br>
+    다음 9단계에서는 <b>미분 계수의 정의와 도함수</b>를 통해 국소적 변화율을 정복합니다.
+  </div>
+</div>
+</body>
+</html>

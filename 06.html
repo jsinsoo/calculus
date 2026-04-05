@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 06. 함수의 극한 (ε-δ 정의)</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  h1{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 6단계 · 극한의 엄밀한 정의</div>
+  <h1>06. 함수의 극한 (ε-δ 정의)</h1>
+
+  <div class="lead">
+    "x가 a에 한없이 가까워질 때, f(x)가 L에 가까워진다"는 말은 직관적이지만 수학적으로는 불완전합니다. 
+    <b>엡실론-델타(ε-δ) 논법</b>은 출력값의 오차(ε)를 통제하기 위해 입력값의 범위(δ)를 얼마나 좁혀야 하는지를 규명함으로써 극한을 '계산'이 아닌 '증명'의 영역으로 끌어올립니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>함수의 극한에 대한 ε-δ 정의를 정확히 기술하고 논리 구조를 이해한다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>일차함수와 이차함수의 극한을 ε-δ 논법으로 증명할 수 있다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>좌극한과 우극한의 엄밀한 정의를 부등식으로 표현한다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>극한의 성질(선형성, 곱셈)에 대한 증명 아이디어를 습득한다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : "가까이 간다"는 말의 모호함을 지적하며, 오차 범위를 제안하는 게임으로 극한을 재해석한다.</li>
+    <li><b>탐구 1</b> : ε-δ 정의의 문장 구조($\forall \epsilon > 0, \exists \delta > 0$)를 분석한다.</li>
+    <li><b>탐구 2</b> : 예제 $\lim_{x \to 3} (2x-1) = 5$를 통해 $\delta$를 $\epsilon$의 함수로 찾아낸다.</li>
+    <li><b>정리</b> : 수열의 극한($\epsilon-N$)과 함수의 극한($\epsilon-\delta$)의 공통점과 차이점을 비교한다.</li>
+    <li><b>확장</b> : 유계성(Boundedness) 개념을 도입하여 다항함수의 증명법(min{1, ε/M} 전략)을 익힌다.</li>
+  </ol>
+
+  <h2>2. 개념 상세 설명</h2>
+
+  <div class="concept">
+    <h3>개념 1. 함수의 극한의 정의 (Cauchy's Definition)</h3>
+    <p>
+      함수 $f(x)$가 $a$를 포함하는 열린 구간(단, $a$는 제외될 수 있음)에서 정의될 때, $\lim_{x \to a} f(x) = L$이라는 것은 다음을 의미한다.
+    </p>
+    <div class="formula">
+      $$\forall \epsilon > 0, \exists \delta > 0 \text{ s.t. } 0 < |x - a| < \delta \implies |f(x) - L| < \epsilon$$
+    </div>
+    <p><b>핵심 포인트:</b> $0 < |x - a|$라는 조건은 $x=a$일 때의 함숫값은 극한값과 상관이 없음을 명시합니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. 증명 전략 (Drafting Phase)</h3>
+    <ol>
+      <li><b>목표 설정:</b> $|f(x) - L| < \epsilon$에서 시작한다.</li>
+      <li><b>식 변형:</b> 좌변을 $|x - a| \cdot |(\text{나머지 식})|$ 형태로 인수분해한다.</li>
+      <li><b>델타 선택:</b> $|x - a| < \delta$를 이용하여 전체 식을 $\epsilon$보다 작게 만드는 $\delta$를 찾는다.</li>
+      <li><b>제한 두기:</b> 이차 이상의 식에서는 $\delta \le 1$과 같은 제한을 두어 $|(\text{나머지 식})|$을 상수로 유계시킨다.</li>
+    </ol>
+  </div>
+
+  <h2>3. Graph 및 시각적 이해</h2>
+  <div class="two-col">
+    <div class="graph-box">
+      <h3>시각화 1. ε-δ 게임의 원리</h3>
+      
+      <svg viewBox="0 0 400 250" width="100%">
+        <line x1="40" y1="210" x2="380" y2="210" stroke="#94a3b8" stroke-width="1"/>
+        <line x1="40" y1="210" x2="40" y2="30" stroke="#94a3b8" stroke-width="1"/>
+        <path d="M 60 180 Q 150 160 300 60" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+        <line x1="40" y1="110" x2="380" y2="110" stroke="#1d4ed8" stroke-width="1" stroke-dasharray="4"/>
+        <rect x="40" y="90" width="340" height="40" fill="#bfdbfe" fill-opacity="0.3"/>
+        <text x="10" y="115" fill="#1d4ed8" font-size="14">L</text>
+        <text x="350" y="85" fill="#3b82f6" font-size="12">L+ε</text>
+        <line x1="200" y1="210" x2="200" y2="30" stroke="#ef4444" stroke-width="1" stroke-dasharray="4"/>
+        <rect x="175" y="30" width="50" height="180" fill="#fecaca" fill-opacity="0.3"/>
+        <text x="195" y="230" fill="#ef4444" font-size="14">a</text>
+        <text x="165" y="245" fill="#ef4444" font-size="11">a-δ</text>
+        <text x="215" y="245" fill="#ef4444" font-size="11">a+δ</text>
+      </svg>
+      <p class="small">임의의 오차폭(ε)이 주어지면, 그래프가 그 폭 안을 통과하도록 하는 x축의 구간폭(δ)을 찾아야 합니다.</p>
+    </div>
+
+    <div class="graph-box">
+      <h3>시각화 2. 극한이 존재하지 않는 경우</h3>
+      <p class="small">끊어진 함수(도약 불연속)에서는 ε을 점프 간격보다 작게 잡으면, 어떤 δ를 잡아도 함숫값을 ε 띠 안에 가둘 수 없습니다.</p>
+      <svg viewBox="0 0 400 150" width="100%">
+        <line x1="50" y1="120" x2="180" y2="120" stroke="#3b82f6" stroke-width="3"/>
+        <line x1="180" y1="50" x2="320" y2="50" stroke="#3b82f6" stroke-width="3"/>
+        <circle cx="180" cy="120" r="4" fill="white" stroke="#3b82f6"/>
+        <circle cx="180" cy="50" r="4" fill="#3b82f6"/>
+      </svg>
+    </div>
+  </div>
+
+  <h2>4. 각각의 개념 예시 문제</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>함수 유형</th>
+        <th>극한 식</th>
+        <th>δ 선택의 예</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>일차 함수</td>
+        <td>$\lim_{x \to 2} (3x-1) = 5$</td>
+        <td>$\delta = \epsilon/3$</td>
+      </tr>
+      <tr>
+        <td>상수 함수</td>
+        <td>$\lim_{x \to a} c = c$</td>
+        <td>$\delta = \text{임의의 양수}$</td>
+      </tr>
+      <tr>
+        <td>이차 함수</td>
+        <td>$\lim_{x \to 1} x^2 = 1$</td>
+        <td>$\delta = \min\{1, \epsilon/3\}$</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $\lim_{x \to a} f(x) = L$의 정의에서 $0 < |x - a| < \delta$의 $0 <$이 의미하는 바는 무엇인가?</div>
+    <div class="answer-box"><b>정답</b> : 극한값은 $x=a$에서의 함숫값 유무나 실제 값과는 무관하다는 뜻이다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\lim_{x \to 5} (x-2) = 3$임을 증명할 때, $\delta$를 $\epsilon$에 관한 식으로 나타내시오.</div>
+    <div class="solution">$|(x-2)-3| = |x-5| < \epsilon$이므로 $\delta = \epsilon$으로 두면 된다.</div>
+    <div class="answer-box"><b>정답</b> : \(\delta = \epsilon\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 극한의 정의에서 $\exists \delta > 0$은 무엇에 종속되어 결정되는가?</div>
+    <div class="answer-box"><b>정답</b> : 주어진 \(\epsilon\) (그리고 일반적으로 점 \(a\))</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\lim_{x \to 0} |x| = 0$임을 증명할 때, $\delta$를 어떻게 잡으면 되는가?</div>
+    <div class="answer-box"><b>정답</b> : \(\delta = \epsilon\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 극한의 정의를 부정하여 "$\lim_{x \to a} f(x) \ne L$"을 논리 기호로 나타내시오.</div>
+    <div class="answer-box"><b>정답</b> : \(\exists \epsilon > 0, \forall \delta > 0, \exists x \text{ s.t. } (0 < |x-a| < \delta \text{ and } |f(x)-L| \ge \epsilon)\)</div>
+  </div>
+
+  <h2>6. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $\epsilon-\delta$ 정의를 사용하여 $\lim_{x \to 1} (4x+3) = 7$임을 증명하시오.</div>
+    <div class="solution">$\forall \epsilon > 0$에 대해 $\delta = \epsilon/4$라 하자. $0 < |x-1| < \delta$이면 $|(4x+3)-7| = |4x-4| = 4|x-1| < 4\delta = \epsilon$이다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\lim_{x \to a} \sqrt{x} = \sqrt{a}$ ($a>0$) 임을 증명할 때 사용되는 부등식 $|\sqrt{x}-\sqrt{a}| = \frac{|x-a|}{\sqrt{x}+\sqrt{a}}$를 이용해 $\delta$를 추측하시오.</div>
+    <div class="answer-box"><b>정답</b> : \(\delta = \epsilon \sqrt{a}\) (또는 더 엄밀하게는 점 유계 이용)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $\lim_{x \to 2} x^2 = 4$임을 증명하시오. (단, $\delta \le 1$ 가정 사용)</div>
+    <div class="solution">$|x^2-4| = |x-2||x+2|$. $\delta \le 1$이면 $1 < x < 3$이므로 $|x+2| < 5$. 따라서 $\delta = \min\{1, \epsilon/5\}$.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. 함수의 극한이 존재하면 그 값은 유일함을 증명하는 아이디어를 기술하시오.</div>
+    <div class="solution">$L_1, L_2$ 두 개가 있다고 가정하고 $\epsilon = |L_1-L_2|/2$로 두어 모순을 유도한다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 우극한 $\lim_{x \to a^+} f(x) = L$의 엄밀한 정의를 부등식으로 쓰시오.</div>
+    <div class="answer-box"><b>정답</b> : \(\forall \epsilon > 0, \exists \delta > 0 \text{ s.t. } a < x < a+\delta \implies |f(x)-L| < \epsilon\)</div>
+  </div>
+
+  <h2>7. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $\lim_{x \to 3} x^3 = 27$임을 $\epsilon-\delta$ 논법으로 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\lim_{x \to a} f(x) = L$ 이면 $\lim_{x \to a} |f(x)| = |L|$ 임을 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $\lim_{x \to a} f(x) = L$ ($L \ne 0$) 이면, $a$ 근방에서 $f(x)$의 부호가 $L$의 부호와 같게 되는 $\delta$가 존재함을 증명하시오. (보존성 정리)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. 합성함수의 극한 법칙 $\lim_{x \to a} f(g(x)) = f(\lim_{x \to a} g(x))$가 성립하기 위한 충분조건을 정의를 이용해 논하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 디리클레 함수(유리수에서 1, 무리수에서 0)가 모든 점에서 극한값이 존재하지 않음을 증명하시오.</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 6단계를 완료하셨습니다. 수학적 논증의 가장 높은 산을 넘으셨습니다! <br>
+    다음 7단계에서는 이 정의를 바탕으로 <b>함수의 연속성</b>을 정복합니다.
+  </div>
+</div>
+</body>
+</html>

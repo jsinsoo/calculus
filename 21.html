@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 21. 삼각치환법 (Trigonometric Substitution)</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  h1{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 21단계 · 적분 기술</div>
+  <h1>21. 삼각치환법 (Trigonometric Substitution)</h1>
+
+  <div class="lead">
+    <b>삼각치환법</b>은 무리함수를 포함한 적분에서 $\sqrt{a^2-x^2}$와 같은 형태를 만났을 때, 피타고라스 정리에서 유도된 삼각항등식을 사용하여 근호를 제거하는 기법입니다. 이 방법은 원의 넓이, 타원의 둘레 등 기하학적 수치를 계산할 때 매우 강력한 도구가 됩니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>세 가지 주요 무리식 형태에 적합한 삼각함수 치환 대상을 결정한다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>치환 후 미분 형식($dx$)을 삼각함수 형식($d\theta$)으로 정확히 변환한다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>직각삼각형 모델을 이용하여 $\theta$의 결과를 다시 $x$에 관한 식으로 환원한다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>치환 범위를 고려하여 일대일 대응이 되는 구간에서의 적분을 수행한다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : $\int \sqrt{1-x^2} dx$를 일반적인 치환($u=1-x^2$)으로 풀 수 없는 이유 분석.</li>
+    <li><b>탐구 1</b> : $x = a\sin\theta, x = a\tan\theta, x = a\sec\theta$ 치환의 원리와 근호 제거 과정.</li>
+    <li><b>탐구 2</b> : 치환 변수 $\theta$의 제한된 범위가 절대값 기호를 제거하는 데 미치는 영향 학습.</li>
+    <li><b>정리</b> : <b>직각삼각형 그리기</b>를 통해 최종 결과를 원래 변수로 되돌리는 테크닉 숙달.</li>
+    <li><b>적용</b> : 완전제곱식 변형을 통한 일반적인 이차 무리식($\sqrt{ax^2+bx+c}$)의 처리.</li>
+  </ol>
+
+  <h2>2. 핵심 치환 전략 및 항등식</h2>
+
+  <div class="concept">
+    <h3>개념 1. 형태별 치환표</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>무리식 형태</th>
+          <th>치환 ($x$)</th>
+          <th>범위 ($\theta$)</th>
+          <th>사용 항등식</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>$\sqrt{a^2 - x^2}$</td>
+          <td>$a \sin\theta$</td>
+          <td>$[-\pi/2, \pi/2]$</td>
+          <td>$1 - \sin^2\theta = \cos^2\theta$</td>
+        </tr>
+        <tr>
+          <td>$\sqrt{a^2 + x^2}$</td>
+          <td>$a \tan\theta$</td>
+          <td>$(-\pi/2, \pi/2)$</td>
+          <td>$1 + \tan^2\theta = \sec^2\theta$</td>
+        </tr>
+        <tr>
+          <td>$\sqrt{x^2 - a^2}$</td>
+          <td>$a \sec\theta$</td>
+          <td>$[0, \pi/2)$ 또는 $[\pi, 3\pi/2)$</td>
+          <td>$\sec^2\theta - 1 = \tan^2\theta$</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. 결과 환원 전략 (Triangle Method)</h3>
+    <p>적분 결과가 $\theta$에 관한 식(예: $\sin 2\theta$ 등)으로 나오면, $x/a$의 관계를 갖는 <b>직각삼각형</b>을 그려 다른 삼각비값들을 $x$로 치환합니다.</p>
+    <div class="formula">
+      예: $x = a\sin\theta \implies \sin\theta = \frac{x}{a}$. <br>
+      피타고라스에 의해 밑변은 $\sqrt{a^2-x^2}$이므로, $\cos\theta = \frac{\sqrt{a^2-x^2}}{a}$ 가 됨.
+    </div>
+  </div>
+
+  <h2>3. 시각적 이해: 직각삼각형 모델</h2>
+  <div class="graph-box">
+    <h3>치환별 삼각형 구성</h3>
+    
+    <p class="small">이 삼각형들은 적분이 끝난 후 $x$의 세계로 돌아오기 위한 '지도' 역할을 합니다.</p>
+  </div>
+
+  <h2>4. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $\int \frac{1}{\sqrt{4-x^2}} dx$를 풀기 위해 적절한 치환은?</div>
+    <div class="answer-box"><b>정답</b> : \(x = 2\sin\theta\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\int \frac{1}{x^2+9} dx$에서 $x=3\tan\theta$로 치환했을 때 $dx$는 무엇이 되는가?</div>
+    <div class="answer-box"><b>정답</b> : \(3\sec^2\theta d\theta\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $\sqrt{1+\tan^2\theta}$를 하나의 삼각함수로 단순화하시오. (단, 범위 내)</div>
+    <div class="answer-box"><b>정답</b> : \(\sec\theta\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $x=a\sec\theta$로 치환했을 때 $\tan\theta$를 $x$와 $a$로 나타내시오.</div>
+    <div class="answer-box"><b>정답</b> : \(\frac{\sqrt{x^2-a^2}}{a}\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 반지름이 $r$인 원의 넓이($\pi r^2$)를 유도하기 위해 적분해야 할 함수는?</div>
+    <div class="answer-box"><b>정답</b> : \(4 \int_0^r \sqrt{r^2-x^2} dx\)</div>
+  </div>
+
+  <h2>5. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $\int \frac{1}{(x^2+1)^{3/2}} dx$ 를 계산하시오.</div>
+    <div class="solution">$x=\tan\theta, dx=\sec^2\theta d\theta$. $\int \frac{\sec^2\theta}{\sec^3\theta} d\theta = \int \cos\theta d\theta = \sin\theta$.</div>
+    <div class="answer-box"><b>정답</b> : \(\frac{x}{\sqrt{x^2+1}} + C\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\int \frac{\sqrt{x^2-9}}{x} dx$ 의 적분 과정을 설계하시오.</div>
+    <div class="solution">$x=3\sec\theta$ 치환. $\sqrt{x^2-9}=3\tan\theta, dx=3\sec\theta\tan\theta d\theta$. $\int \frac{3\tan\theta}{3\sec\theta} 3\sec\theta\tan\theta d\theta = 3\int \tan^2\theta d\theta$.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $\int \sqrt{1-x^2} dx$ 를 계산하여 원의 넓이 공식을 증명하시오.</div>
+    <div class="solution">$x=\sin\theta, dx=\cos\theta d\theta \implies \int \cos^2\theta d\theta = \frac{1}{2}(\theta + \sin\theta\cos\theta)$.</div>
+    <div class="answer-box"><b>정답</b> : \(\frac{1}{2}(\sin^{-1}x + x\sqrt{1-x^2}) + C\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\int \frac{1}{x^2\sqrt{x^2+4}} dx$ 를 계산하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. $\int \frac{1}{\sqrt{x^2+2x+5}} dx$ 처럼 분모가 이차식인 경우 삼각치환을 어떻게 적용하는가?</div>
+    <div class="answer-box"><b>정답</b> : 완전제곱식으로 변형 (\(\sqrt{(x+1)^2+4}\)) 후 \(x+1=2\tan\theta\) 치환</div>
+  </div>
+
+  <h2>6. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 삼각치환법을 사용하지 않고 <b>쌍곡선 함수(Hyperbolic Functions)</b>를 이용한 치환($x=a\sinh t$ 등)으로 무리식을 처리하는 장점을 서술하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\int \sec^3\theta d\theta$ 의 결과가 삼각치환 문제에서 자주 등장하는 이유와 그 값을 기술하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 타원의 방정식 $\frac{x^2}{a^2} + \frac{y^2}{b^2} = 1$ 의 넓이가 $\pi ab$ 임을 삼각치환으로 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\int \sqrt{a^2+x^2} dx$를 계산하고, 그 결과에 $\ln$ 항이 포함되는 이유를 직각삼각형 모델로 설명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 바이어슈트라스 치환(Weierstrass Substitution, $t=\tan(x/2)$)과 일반 삼각치환법의 차이점 및 적용 범위를 고찰하시오.</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 21단계를 완료하셨습니다. 이제 기하학적 형태를 가진 모든 무리함수를 정복할 수 있습니다. <br>
+    다음 22단계에서는 적분의 응용인 <b>곡선의 길이와 회전체의 겉넓이</b>를 배웁니다.
+  </div>
+</div>
+</body>
+</html>

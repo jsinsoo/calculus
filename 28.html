@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 28. 멱급수 (Power Series)</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  h1{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 28단계 · 무한급수</div>
+  <h1>28. 멱급수 (Power Series)</h1>
+
+  <div class="lead">
+    <b>멱급수</b>는 $x$의 거듭제곱으로 이루어진 무한급수 $\sum c_n(x-a)^n$ 형태를 말합니다. 이는 다항함수를 무한 차수로 확장한 것이며, 특정 수렴 구간 내에서 복잡한 초월함수를 표현하는 가장 강력한 수단이 됩니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>비 판정법을 사용하여 멱급수의 수렴 반지름 $R$을 결정한다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>수렴 구간의 양 끝점에서의 수렴성을 개별적으로 판정한다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>멱급수의 항별 미분(Term-by-term Differentiation) 원리를 익힌다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>멱급수의 항별 적분(Term-by-term Integration)으로 새로운 급수를 유도한다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : 기하급수 $\sum x^n = \frac{1}{1-x}$를 통해 '함수를 급수로 표현하기'의 가능성 엿보기.</li>
+    <li><b>탐구 1</b> : 수렴 반지름 $R$의 세 가지 케이스 ($R=0$, $R=\infty$, $R=$상수).</li>
+    <li><b>탐구 2</b> : 수렴 구간(Interval of Convergence) 설정 시 끝점 테스트의 중요성.</li>
+    <li><b>정리</b> : 멱급수는 수렴 반지름 내부에서 항상 연속이고 미분 가능하다는 정리 확인.</li>
+    <li><b>적용</b> : 이미 알고 있는 급수를 미분/적분하여 $\ln(1+x)$나 $\tan^{-1}x$의 급수 표현 만들기.</li>
+  </ol>
+
+  <h2>2. 핵심 정의 및 성질</h2>
+
+  <div class="concept">
+    <h3>개념 1. 멱급수의 형태와 수렴 반지름</h3>
+    <p>$a$를 중심으로 하는 멱급수:</p>
+    <div class="formula">
+      $$\sum_{n=0}^{\infty} c_n(x-a)^n = c_0 + c_1(x-a) + c_2(x-a)^2 + \dots$$
+    </div>
+    <p>비 판정법을 적용하여 $\lim_{n \to \infty} \left| \frac{c_{n+1}(x-a)^{n+1}}{c_n(x-a)^n} \right| < 1$ 이 되는 $x$의 범위를 찾습니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. 항별 미분과 적분 (Calculus of Power Series)</h3>
+    <p>수렴 반지름 $R > 0$ 내에서 함수 $f(x) = \sum c_n(x-a)^n$는 다음과 같이 계산됩니다.</p>
+    <div class="formula">
+      $$f'(x) = \sum_{n=1}^{\infty} n c_n (x-a)^{n-1}$$
+      $$\int f(x)dx = C + \sum_{n=0}^{\infty} c_n \frac{(x-a)^{n+1}}{n+1}$$
+    </div>
+    <p class="small">※ 미분과 적분을 해도 <b>수렴 반지름 $R$은 변하지 않습니다.</b> 다만, 구간의 양 끝점에서의 수렴성은 변할 수 있습니다.</p>
+  </div>
+
+  <h2>3. 시각적 이해: 수렴 구간</h2>
+  <div class="graph-box">
+    <h3>수렴 반지름 $R$의 기하학적 의미</h3>
+    
+    <p class="small">중심 $a$로부터 거리 $R$ 이내에서는 급수가 절대 수렴하며, 거리 $R$ 밖에서는 발산합니다. 경계선($a \pm R$)은 정밀 조사가 필요합니다.</p>
+  </div>
+
+  <h2>4. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $\sum_{n=0}^\infty x^n$ 의 수렴 반지름과 수렴 구간은?</div>
+    <div class="answer-box"><b>정답</b> : $R=1$, 구간 $(-1, 1)$</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\sum \frac{x^n}{n!}$ 의 수렴 반지름은?</div>
+    <div class="answer-box"><b>정답</b> : $R = \infty$ (모든 실수에서 수렴)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 멱급수를 미분했을 때 수렴 반지름 $R$은 어떻게 변하는가?</div>
+    <div class="answer-box"><b>정답</b> : 변하지 않는다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\sum n!(x-3)^n$ 처럼 $x=3$에서만 수렴하는 급수의 수렴 반지름은?</div>
+    <div class="answer-box"><b>정답</b> : $R = 0$</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 수렴 구간이 $( -1, 1 ]$ 일 때, $x= -1$ 에서는 어떤 현상이 일어나는가?</div>
+    <div class="answer-box"><b>정답</b> : 발산</div>
+  </div>
+
+  <h2>5. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $\sum_{n=1}^\infty \frac{(x-2)^n}{n}$ 의 수렴 구간을 구하시오.</div>
+    <div class="solution">
+      비 판정법: $|x-2| < 1 \implies 1 < x < 3$. <br>
+      $x=1$ 대입: $\sum (-1)^n/n$ (교대조화급수, 수렴). <br>
+      $x=3$ 대입: $\sum 1/n$ (조화급수, 발산).
+    </div>
+    <div class="answer-box"><b>정답</b> : $[1, 3)$</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\frac{1}{1-x} = \sum x^n$ 임을 이용하여 $\frac{1}{(1-x)^2}$ 의 멱급수 표현을 구하시오.</div>
+    <div class="solution">양변을 미분: $\frac{d}{dx}(1-x)^{-1} = \sum nx^{n-1}$.</div>
+    <div class="answer-box"><b>정답</b> : \(\sum_{n=1}^\infty nx^{n-1}\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $\ln(1+x)$ 의 멱급수 표현을 구하고 수렴 구간을 적으시오.</div>
+    <div class="solution">$\int \frac{1}{1+x} dx = \int \sum (-x)^n dx$.</div>
+    <div class="answer-box"><b>정답</b> : \(\sum_{n=1}^\infty \frac{(-1)^{n-1}x^n}{n}\), 구간 \((-1, 1]\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\sum_{n=0}^\infty \frac{x^{2n}}{(2n)!}$ 의 수렴 반지름을 구하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. $f(x) = \sum c_n x^n$ 일 때 $c_n$을 $f$의 미분값으로 표현하면? (힌트: 0 대입)</div>
+    <div class="answer-box"><b>정답</b> : \(c_n = \frac{f^{(n)}(0)}{n!}\)</div>
+  </div>
+
+  <h2>6. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. <b>아벨의 정리 (Abel's Theorem):</b> 멱급수가 수렴 구간의 끝점에서 수렴한다면, 그 지점에서의 함수값은 극한값과 일치함을 설명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 베셀 함수(Bessel Function) $J_0(x) = \sum_{n=0}^\infty \frac{(-1)^n x^{2n}}{2^{2n}(n!)^2}$ 의 수렴 반지름을 구하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 멱급수의 곱셈(Cauchy Product)을 이용하여 $e^x \cdot e^y = e^{x+y}$ 가 성립함을 급수 수준에서 고찰하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\int_0^{0.5} \frac{1}{1+x^7} dx$ 를 멱급수를 이용하여 오차 $10^{-4}$ 이내로 근사하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 복소평면에서의 멱급수 수렴 영역이 왜 '반지름'을 가진 '원'의 형태인지 논하시오.</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 28단계를 완료하셨습니다. 이제 다항함수의 무한한 확장을 이해하게 되었습니다. <br>
+    다음 29단계에서는 멱급수의 결정판인 <b>테일러 급수와 매클로린 급수</b>를 정복합니다.
+  </div>
+</div>
+</body>
+</html>

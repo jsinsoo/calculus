@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 13. 롤의 정리 (Rolle's Theorem)</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  h1{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 13단계 · 미분가능함수의 성질</div>
+  <h1>13. 롤의 정리 (Rolle's Theorem)</h1>
+
+  <div class="lead">
+    <b>롤의 정리(Rolle's Theorem)</b>는 "함수값이 같은 두 점 사이에는 접선의 기울기가 0인 지점이 반드시 존재한다"는 정리입니다. 이 정리는 평균값 정리의 특수한 사례처럼 보이지만, 실제로는 평균값 정리를 증명하는 근간이 되며 방정식의 해의 개수를 제한하는 강력한 도구로 쓰입니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>롤의 정리의 3가지 가정을 명확히 이해하고 서술한다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>최대-최소 정리와 페르마 정리를 이용해 롤의 정리를 증명한다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>다항 방정식의 실근의 개수를 판정하는 데 롤의 정리를 활용한다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>롤의 정리가 성립하지 않는 반례를 통해 각 가정의 필요성을 분석한다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : "위로 올라갔다가 다시 같은 높이로 내려오려면 반드시 정점(기울기 0)을 찍어야 하는가?" 질문 던지기.</li>
+    <li><b>탐구 1</b> : 롤의 정리의 형식적 서술 및 기하학적 의미 분석.</li>
+    <li><b>탐구 2</b> : 증명 단계: 상수함수인 경우와 상수함수가 아닌 경우(최대/최소값의 위치)로 나누어 논리 전개.</li>
+    <li><b>정리</b> : 롤의 정리를 역으로 활용하여 "미분 가능한 함수의 근이 n개이면, 도함수의 근은 적어도 n-1개이다" 도출.</li>
+    <li><b>적용</b> : 고차 방정식의 근이 오직 하나뿐임을 보일 때 귀류법과 롤의 정리를 결합하여 풀이.</li>
+  </ol>
+
+  <h2>2. 개념 상세 설명</h2>
+
+  <div class="concept">
+    <h3>개념 1. 롤의 정리의 정의</h3>
+    <p>함수 $f$가 다음 세 조건을 만족한다고 하자.</p>
+    <ol>
+      <li>$f$는 폐구간 $[a, b]$에서 <b>연속</b>이다.</li>
+      <li>$f$는 개구간 $(a, b)$에서 <b>미분 가능</b>하다.</li>
+      <li><b>$f(a) = f(b)$</b> 이다.</li>
+    </ol>
+    <p>그러면 $f'(c) = 0$ 인 $c$가 개구간 $(a, b)$에 적어도 하나 존재한다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. 페르마의 정리 (Fermat's Theorem)</h3>
+    <p>롤의 정리 증명의 핵심 도구입니다. 함수 $f$가 점 $c$에서 극값(Local Extremum)을 갖고 $f'(c)$가 존재하면, <b>$f'(c) = 0$</b> 입니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 3. 근의 개수와 롤의 정리</h3>
+    <p>함수 $f(x)=0$의 두 실근 $a, b$ 사이에는 $f'(x)=0$인 실근이 적어도 하나 존재합니다. 이를 응용하면 도함수의 성질을 통해 원함수의 실근이 최대 몇 개인지 제한할 수 있습니다.</p>
+  </div>
+
+  <h2>3. Graph 및 시각적 이해</h2>
+  <div class="two-col">
+    <div class="graph-box">
+      <h3>시각화 1. 롤의 정리의 기하학적 의미</h3>
+      
+      <svg viewBox="0 0 400 200" width="100%">
+        <line x1="30" y1="170" x2="370" y2="170" stroke="#94a3b8" stroke-width="1"/>
+        <path d="M 80 120 C 130 20 270 20 320 120" fill="none" stroke="#3b82f6" stroke-width="3"/>
+        <circle cx="80" cy="120" r="4" fill="#1e293b"/>
+        <text x="75" y="145" fill="#1e293b">a</text>
+        <circle cx="320" cy="120" r="4" fill="#1e293b"/>
+        <text x="315" y="145" fill="#1e293b">b</text>
+        <line x1="80" y1="120" x2="320" y2="120" stroke="#94a3b8" stroke-dasharray="4"/>
+        <line x1="150" y1="36" x2="250" y2="36" stroke="#ef4444" stroke-width="2"/>
+        <circle cx="200" cy="36" r="4" fill="#ef4444"/>
+        <text x="195" y="65" fill="#ef4444" font-weight="bold">c</text>
+      </svg>
+      <p class="small">높이가 같은 두 점을 연결할 때, 미분 가능하다면 반드시 평평한 지점($f'=0$)을 거쳐야 합니다.</p>
+    </div>
+
+    <div class="graph-box">
+      <h3>시각화 2. 가정이 깨질 때의 반례</h3>
+      <p class="small">$f(x) = |x|$는 $[-1, 1]$에서 $f(-1)=f(1)$이지만, $x=0$에서 미분 불가능하여 $f'(c)=0$인 지점이 없습니다.</p>
+      <svg viewBox="0 0 400 100" width="100%">
+        <path d="M 100 20 L 200 90 L 300 20" fill="none" stroke="#3b82f6" stroke-width="2"/>
+        <line x1="100" y1="20" x2="300" y2="20" stroke="#94a3b8" stroke-dasharray="2"/>
+      </svg>
+    </div>
+  </div>
+
+  <h2>4. 주요 활용 사례</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>목표</th>
+        <th>전략</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>실근이 적어도 하나 있음을 증명</td>
+        <td>적분함수 $F(x)$를 찾아 $F(a)=F(b)$임을 보여 롤의 정리 적용</td>
+      </tr>
+      <tr>
+        <td>실근이 최대 하나임을 증명</td>
+        <td>귀류법 사용: 근이 2개라고 가정하고 롤의 정리에 의해 $f'(c)=0$인 점이 생김을 모순으로 지적</td>
+      </tr>
+      <tr>
+        <td>평균값 정리 증명</td>
+        <td>함수를 기울기만큼 회전시킨 보조함수 $h(x)$에 롤의 정리 적용</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 롤의 정리의 세 번째 가정($f(a)=f(b)$)이 빠진 상태에서 일반화된 정리는 무엇인가?</div>
+    <div class="answer-box"><b>정답</b> : 평균값 정리 (Mean Value Theorem)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $f(x) = x^2 - 4x + 3$ 일 때, 구간 $[1, 3]$에서 롤의 정리를 만족하는 $c$의 값은?</div>
+    <div class="solution">$f(1)=0, f(3)=0$. $f'(x)=2x-4$. $2c-4=0 \implies c=2$.</div>
+    <div class="answer-box"><b>정답</b> : 2</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 롤의 정리 증명 중 "상수함수가 아닐 때" 사용하는 핵심 정리는?</div>
+    <div class="answer-box"><b>정답</b> : 최대-최소 정리 (Extreme Value Theorem)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $f(x) = \tan x$는 구간 $[0, \pi]$에서 $f(0)=f(\pi)=0$이지만 $f'(c)=0$인 점이 없다. 왜 롤의 정리가 적용되지 않는가?</div>
+    <div class="answer-box"><b>정답</b> : \(x=\pi/2\)에서 연속이 아니기 때문.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 롤의 정리는 $f'(c)=0$인 $c$가 '유일하게' 존재함을 보장하는가?</div>
+    <div class="answer-box"><b>정답</b> : 아니오 (적어도 하나 존재함을 보장함)</div>
+  </div>
+
+  <h2>6. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 방정식 $x^3 + 3x + 1 = 0$ 이 실근을 최대 1개 가짐을 롤의 정리를 사용하여 보이시오.</div>
+    <div class="solution">실근이 2개($a, b$)라고 가정하면 롤의 정리에 의해 $f'(c)=3c^2+3=0$인 $c$가 있어야 함. 하지만 $3c^2+3 \ge 3$이므로 모순.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $a_0/1 + a_1/2 + \dots + a_n/(n+1) = 0$ 이면, $a_0 + a_1x + \dots + a_nx^n = 0$ 은 $(0, 1)$에서 적어도 하나의 실근을 가짐을 보이시오.</div>
+    <div class="solution">$f(x) = a_0x + a_1x^2/2 + \dots + a_nx^{n+1}/(n+1)$이라 두면 $f(0)=0, f(1)=0$.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 롤의 정리를 사용하여 $f(x)=x^3-x$의 구간 $[-1, 1]$에서의 $c$ 값을 모두 구하시오.</div>
+    <div class="solution">$f'(x)=3x^2-1=0 \implies x = \pm 1/\sqrt{3}$. 둘 다 $(-1, 1)$에 속함.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $f$가 두 번 미분 가능하고 세 점 $x_1, x_2, x_3$에서 $f(x_i)=0$이면 $f''(c)=0$인 지점이 존재함을 보이시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 어떤 도차로를 달리는 차가 0초에 0m, 10초에 0m 지점에 있었다면(왕복), 이 차의 속도가 0이었던 순간이 적어도 한 번 있었음을 설명하시오.</div>
+  </div>
+
+  <h2>7. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 다르부의 정리(Darboux's Theorem)와 롤의 정리의 관계를 서술하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 롤의 정리를 통해 일반적인 평균값 정리를 유도하는 과정을 보조함수 $h(x) = f(x) - L(x)$를 사용하여 기술하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 롤의 정리가 닫힌 구간에서의 연속성을 필요로 하는 이유를 반례를 들어 설명하시오.</div>
+    <div class="answer-box"><b>정답</b> : \(f(x)=x (x \in [0, 1)), f(1)=0\). 끝점에서 불연속이면 \(f(0)=f(1)\)이지만 기울기 0인 점 없음.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $n$차 다항식 $P(x)$가 서로 다른 $n$개의 실근을 가지면, $P'(x)$는 서로 다른 $n-1$개의 실근을 가짐을 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 고전 해석학에서 롤의 정리가 비선형 미분방정식의 해의 존재성 및 유일성 증명에 어떻게 기여하는지 사례를 조사하시오.</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 13단계를 완료하셨습니다. 이제 미분을 통해 해의 존재성을 논리적으로 판정할 수 있습니다. <br>
+    다음 14단계에서는 미분학의 꽃, <b>로피탈의 정리와 부정형 극한</b>을 정복합니다.
+  </div>
+</div>
+</body>
+</html>

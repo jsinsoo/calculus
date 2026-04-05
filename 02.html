@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 02. 실수의 공리 (완비성 공리)</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  h1{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 2단계 · 해석학 기초</div>
+  <h1>02. 실수의 공리 (완비성 공리)</h1>
+
+  <div class="lead">
+    유리수 집합($\mathbb{Q}$)은 사칙연산과 순서에 대해서는 완벽해 보이지만, 수직선 위에 '구멍'이 뚫려 있습니다. 
+    이 구멍을 메워 실수를 '연속적인 직선'으로 만드는 결정적인 도구가 바로 <b>완비성 공리(Completeness Axiom)</b>입니다. 
+    수열의 수렴과 함수의 연속성을 증명하는 모든 근거가 이 공리에서 시작됩니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>상계, 하계, 상한(Supremum), 하한(Infimum)의 정의를 정확히 이해한다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>유리수와 실수의 차이를 '완비성'의 유무로 설명할 수 있다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>아르키메데스 원리를 사용하여 실수의 조밀성을 이해한다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>단조수렴정리의 기초가 되는 완비성 공리의 역할을 파악한다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : "제곱해서 2가 되는 유리수가 존재할까?"라는 질문을 통해 유리수의 불완전성을 지적한다.</li>
+    <li><b>탐구 1</b> : 집합의 위와 아래를 막아주는 상계(Upper Bound)와 그 중 가장 작은 상한(LUB)을 정의한다.</li>
+    <li><b>탐구 2</b> : '공집합이 아니고 위로 유계인 실수의 부분집합은 반드시 상한을 갖는다'는 공리를 선언한다.</li>
+    <li><b>정리</b> : 최대값/최소값과 상한/하한의 미묘한 차이를 구분한다.</li>
+    <li><b>적용</b> : 실수의 조밀성(Density)과 아르키메데스 원리를 도출한다.</li>
+  </ol>
+
+  <h2>2. 개념 상세 설명</h2>
+
+  <div class="concept">
+    <h3>개념 1. 상한(Supremum)과 하한(Infimum)</h3>
+    <p>
+      집합 $S \subset \mathbb{R}$에 대하여, $S$의 모든 원소보다 크거나 같은 수들을 <b>상계</b>라고 하며, 상계 중 가장 작은 값을 <b>상한</b>($\sup S$)이라 한다.
+    </p>
+    <div class="formula">
+      $$u = \sup S \iff (\forall x \in S, x \le u) \text{ and } (\forall \epsilon > 0, \exists x \in S \text{ s.t. } x > u - \epsilon)$$
+    </div>
+    <p>상한은 집합 $S$에 포함될 수도 있고(최대값), 포함되지 않을 수도 있습니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. 실수의 완비성 공리 (LUB Axiom)</h3>
+    <p>
+      <b>"공집합이 아닌 실수의 부분집합 $S$가 위로 유계(bounded above)이면, $S$는 반드시 실수인 상한을 갖는다."</b>
+    </p>
+    <p>유리수 집합에서는 $\{r \in \mathbb{Q} \mid r^2 < 2\}$의 상한이 $\sqrt{2}$인데, 이는 유리수가 아니므로 유리수 체계는 완비성을 만족하지 않습니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 3. 아르키메데스 원리 (Archimedean Property)</h3>
+    <p>실수 체계에서는 아무리 작은 양수 $\epsilon$이라도 충분히 큰 자연수 $n$을 곱하면 어떤 실수 $M$보다 커질 수 있다는 원리입니다.</p>
+    <div class="formula">
+      $$\forall x \in \mathbb{R}, \exists n \in \mathbb{N} \text{ s.t. } n > x$$
+      $$\lim_{n \to \infty} \frac{1}{n} = 0 \text{ 의 논리적 근거가 됨.}$$
+    </div>
+  </div>
+
+  <h2>3. Graph 및 시각적 이해</h2>
+  <div class="two-col">
+    <div class="graph-box">
+      <h3>시각화 1. 상한(Sup)의 개념</h3>
+      
+      <svg viewBox="0 0 400 120" width="100%">
+        <line x1="20" y1="60" x2="380" y2="60" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="100" y="55" width="150" height="10" fill="#bfdbfe" />
+        <text x="160" y="45" fill="#1d4ed8" font-size="14">집합 S</text>
+        <circle cx="250" cy="60" r="4" fill="#ef4444"/>
+        <text x="240" y="85" fill="#ef4444" font-size="14">sup S</text>
+        <path d="M 255 60 L 350 60" stroke="#ef4444" stroke-width="3" stroke-opacity="0.3"/>
+        <text x="300" y="45" fill="#ef4444" font-size="12">상계들</text>
+      </svg>
+      <p class="small">상한은 집합을 위에서 누르는 가장 '낮은' 벽과 같습니다.</p>
+    </div>
+
+    <div class="graph-box">
+      <h3>시각화 2. 유리수의 구멍</h3>
+      <p class="small">유리수만으로는 수직선을 가득 채울 수 없습니다. $\pi$나 $\sqrt{2}$와 같은 무리수 지점에 '구멍'이 존재하며, 완비성 공리는 이 구멍을 실수로 메우는 작업입니다.</p>
+      <svg viewBox="0 0 400 100" width="100%">
+        <line x1="20" y1="50" x2="380" y2="50" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4 2"/>
+        <circle cx="200" cy="50" r="3" fill="white" stroke="#ef4444"/>
+        <text x="185" y="75" fill="#ef4444" font-size="13">무리수 자리 (Gap)</text>
+      </svg>
+    </div>
+  </div>
+
+  <h2>4. 각각의 개념 예시 문제</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>집합 S</th>
+        <th>상한 (sup S)</th>
+        <th>하한 (inf S)</th>
+        <th>최대값/최소값 존재 여부</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>$(0, 1)$</td>
+        <td>1</td>
+        <td>0</td>
+        <td>둘 다 없음</td>
+      </tr>
+      <tr>
+        <td>$[0, 1]$</td>
+        <td>1</td>
+        <td>0</td>
+        <td>Max=1, Min=0</td>
+      </tr>
+      <tr>
+        <td>$\{ \frac{1}{n} \mid n \in \mathbb{N} \}$</td>
+        <td>1</td>
+        <td>0</td>
+        <td>Max=1, Min 없음</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 집합 $S = \{x \in \mathbb{R} \mid x < 5\}$의 상한을 구하시오.</div>
+    <div class="answer-box"><b>정답</b> : \(5\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 집합 $S = \{3, 4, 5\}$의 상한과 최대값은 각각 무엇인가?</div>
+    <div class="answer-box"><b>정답</b> : 상한 = 5, 최대값 = 5 (유한집합에서는 일치함)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. "모든 자연수 $n$에 대해 $n \le M$인 실수 $M$은 존재하지 않는다." 이 명제는 무엇과 동치인가?</div>
+    <div class="answer-box"><b>정답</b> : 아르키메데스 원리</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. 하계가 존재하는 집합 $S$의 하한 $\inf S$의 정의를 쓰시오.</div>
+    <div class="solution">$\forall x \in S, x \ge \ell$을 만족하는 $\ell$ 중 가장 큰 값.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 유리수 집합 $\mathbb{Q}$에서 완비성 공리가 성립하지 않는 반례를 하나 드시오.</div>
+    <div class="answer-box"><b>정답</b> : \(S = \{r \in \mathbb{Q} \mid r^2 < 2\}\). 이 집합의 상한은 \(\sqrt{2}\)인데 유리수가 아님.</div>
+  </div>
+
+  <h2>6. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 집합 $S = \{1 - \frac{1}{n} \mid n \in \mathbb{N} \}$의 상한과 하한을 구하시오.</div>
+    <div class="solution">$n=1 \to 0, n=2 \to 1/2, \dots$ $n$이 커질수록 1에 가까워지지만 1은 되지 않음.</div>
+    <div class="answer-box"><b>정답</b> : sup S = 1, inf S = 0</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 임의의 양수 $\epsilon > 0$에 대하여 $0 \le x < \epsilon$이면 $x=0$임을 증명하는 논거는?</div>
+    <div class="answer-box"><b>정답</b> : 아르키메데스 원리에 의한 실수의 성질</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 집합 $A$의 상한이 $u$일 때, 집합 $-A = \{-x \mid x \in A\}$의 하한을 $u$를 사용하여 나타내시오.</div>
+    <div class="answer-box"><b>정답</b> : \(\inf(-A) = -u\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. 두 유계집합 $A, B$에 대하여 $C = \{a+b \mid a \in A, b \in B\}$일 때, $\sup C$를 구하시오.</div>
+    <div class="answer-box"><b>정답</b> : \(\sup A + \sup B\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 실수의 조밀성(Density)에 의해 임의의 두 실수 $a < b$ 사이에는 반드시 무엇이 존재하는가?</div>
+    <div class="answer-box"><b>정답</b> : 적어도 하나의 유리수(및 무리수)</div>
+  </div>
+
+  <h2>7. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 상한의 $\epsilon$-정의를 사용하여 $\sup(0, 1) = 1$임을 증명하시오.</div>
+    <div class="solution">1) $\forall x \in (0, 1), x \le 1$이므로 1은 상계이다. 2) 임의의 $\epsilon > 0$에 대해 $1-\epsilon$이 상계가 아님을 보이려면 $1-\epsilon < x < 1$인 $x$가 존재해야 한다. $x = \max(1/2, 1-\epsilon/2)$ 등으로 잡으면 항상 존재한다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 단조증가수열이 위로 유계이면 수렴한다는 '단조수렴정리'를 완비성 공리를 이용해 설명하시오.</div>
+    <div class="solution">수열의 항들을 집합으로 보면 위로 유계이므로 완비성 공리에 의해 상한 $L$이 존재한다. 증가하는 성질에 의해 수열은 $L$로 수렴하게 된다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 축소구간정리(Nested Interval Theorem)와 완비성 공리의 관계를 논하시오.</div>
+    <div class="solution">완비성 공리가 성립하면, 길이는 0으로 가고 서로 포함되는 폐구간들의 교집합은 반드시 하나의 점을 포함한다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\mathbb{R}$에서 상한 성질(LUB Property)이 성립하면 하한 성질(GLB Property)도 성립함을 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. '상한'과 '최대값'의 논리적 차이가 미적분학의 최대최소 정리에서 어떻게 발현되는지 서술하시오.</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 2단계를 완료하셨습니다. 완비성 공리는 모든 극한 계산의 '법적 근거'가 됩니다. <br>
+    다음 3단계에서는 이 공리를 이용해 <b>수열의 극한</b>을 정의합니다.
+  </div>
+</div>
+</body>
+</html>

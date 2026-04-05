@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 09. 균등연속성 (Uniform Continuity)</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  <h1>{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 9단계 · 전역적 연속성</div>
+  <h1>09. 균등연속성 (Uniform Continuity)</h1>
+
+  <div class="lead">
+    일반적인 연속성(Continuity)은 "점 $x$에 따라" $\delta$가 변할 수 있지만, <b>균등연속성</b>은 구간 내의 어떤 두 점을 잡더라도 거리만 충분히 가깝다면 함숫값의 차이를 작게 만들 수 있는 <b>하나의 공통된 $\delta$</b>가 존재함을 뜻합니다. 이는 함수의 '기울기'가 무한히 커지지 않는 상태를 수학적으로 정의한 것입니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>균등연속의 정의와 일반 연속의 정의 차이를 논리적으로 구별한다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>컴팩트 구간(닫힌 유계 구간)에서 연속이면 균등연속임을 이해한다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>립쉬츠 연속(Lipschitz) 조건이 균등연속의 충분조건임을 파악한다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>균등연속이 아닌 함수의 반례(예: 1/x, x²)를 통해 성질을 분석한다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : $f(x)=1/x$는 $(0,1)$의 각 점에서는 연속이지만, $x$가 0에 가까워질수록 동일한 오차 $\epsilon$을 맞추기 위한 $\delta$가 무한히 작아지는 문제를 관찰한다.</li>
+    <li><b>탐구 1</b> : 균등연속의 $\epsilon-\delta$ 정의를 기술하고, 한정기호($\forall, \exists$)의 순서 변화를 분석한다.</li>
+    <li><b>탐구 2</b> : 하이네-칸토어(Heine-Cantor) 정리: "폐구간 $[a,b]$에서 연속이면 균등연속이다"를 학습한다.</li>
+    <li><b>정리</b> : 균등연속성과 수열의 코시성(Cauchy preservation) 사이의 관계를 정리한다.</li>
+    <li><b>적용</b> : 균등연속 함수를 이용하여 리만 적분의 존재성을 논의하기 위한 기초를 다진다.</li>
+  </ol>
+
+  <h2>2. 개념 상세 설명</h2>
+
+  <div class="concept">
+    <h3>개념 1. 균등연속의 정의</h3>
+    <p>
+      구간 $I$에서 정의된 함수 $f$가 <b>균등연속</b>이라는 것은 다음을 만족하는 것이다.
+    </p>
+    <div class="formula">
+      $$\forall \epsilon > 0, \exists \delta > 0 \text{ s.t. } \forall x, y \in I, |x - y| < \delta \implies |f(x) - f(y)| < \epsilon$$
+    </div>
+    <p><b>결정적 차이:</b> 일반 연속은 $\delta(\epsilon, x)$ 즉, $x$에 의존하지만, 균등연속은 $\delta(\epsilon)$ 즉, $x$와 무관하게 결정됩니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. 립쉬츠 연속 (Lipschitz Continuity)</h3>
+    <p>어떤 상수 $M > 0$이 존재하여 모든 $x, y \in I$에 대해 다음이 성립하면 $f$는 립쉬츠 연속이라 하며, 이는 항상 균등연속이다.</p>
+    <div class="formula">
+      $$|f(x) - f(y)| \le M|x - y|$$
+    </div>
+    <p>기울기가 유계(Bounded)인 함수는 항상 균등연속임을 보장합니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 3. 균등연속 판정법 (Sequential Criterion)</h3>
+    <p>$f$가 균등연속이 <b>아님</b>을 보이려면, $|x_n - y_n| \to 0$이지만 $|f(x_n) - f(y_n)| \ge \epsilon_0$인 두 수열 $\{x_n\}, \{y_n\}$을 찾으면 됩니다.</p>
+  </div>
+
+  <h2>3. Graph 및 시각적 이해</h2>
+  <div class="two-col">
+    <div class="graph-box">
+      <h3>시각화 1. 균등연속 vs 일반 연속</h3>
+      
+      <svg viewBox="0 0 400 200" width="100%">
+        <path d="M 30 160 L 150 100 L 250 80" fill="none" stroke="#10b981" stroke-width="2"/>
+        <rect x="50" y="120" width="40" height="20" fill="#10b981" fill-opacity="0.2" stroke="#059669"/>
+        <rect x="180" y="80" width="40" height="20" fill="#10b981" fill-opacity="0.2" stroke="#059669"/>
+        <text x="50" y="170" fill="#059669" font-size="12">어디서든 같은 창(δ) 크기</text>
+        
+        <path d="M 280 180 Q 300 170 320 20" fill="none" stroke="#ef4444" stroke-width="2"/>
+        <rect x="290" y="160" width="30" height="15" fill="#fecaca" stroke="#ef4444"/>
+        <rect x="312" y="40" width="5" height="15" fill="#fecaca" stroke="#ef4444"/>
+        <text x="270" y="195" fill="#ef4444" font-size="12">가팔라질수록 δ가 줄어듦</text>
+      </svg>
+      <p class="small">균등연속은 구간 어디서든 고정된 크기의 사각형(δ×ε) 안에 그래프를 가둘 수 있는 상태입니다.</p>
+    </div>
+
+    <div class="graph-box">
+      <h3>시각화 2. 1/x의 반례 (0,1)</h3>
+      <p class="small">$x \to 0$일 때 그래프가 무한히 가팔라지므로, 함숫값 차이를 $\epsilon$ 아래로 유지하기 위한 $x$의 간격 $\delta$가 0으로 수렴하게 됩니다.</p>
+      
+    </div>
+  </div>
+
+  <h2>4. 주요 비교 정리</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>함수 $f(x)$</th>
+        <th>구간 $I$</th>
+        <th>균등연속 여부</th>
+        <th>이유</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>$3x + 1$</td>
+        <td>$\mathbb{R}$</td>
+        <td><b>Yes</b></td>
+        <td>립쉬츠 상수 $M=3$</td>
+      </tr>
+      <tr>
+        <td>$x^2$</td>
+        <td>$[0, 10]$</td>
+        <td><b>Yes</b></td>
+        <td>폐구간에서의 연속함수</td>
+      </tr>
+      <tr>
+        <td>$x^2$</td>
+        <td>$\mathbb{R}$</td>
+        <td><b>No</b></td>
+        <td>$x \to \infty$에서 기울기 무한대</td>
+      </tr>
+      <tr>
+        <td>$1/x$</td>
+        <td>$(0, 1)$</td>
+        <td><b>No</b></td>
+        <td>$x \to 0$에서 변화율 무한대</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 일반 연속의 정의와 균등연속의 정의에서 $\forall x, y$ 한정기호의 위치 차이를 서술하시오.</div>
+    <div class="answer-box"><b>정답</b> : 일반 연속은 점 \(x\)가 결정된 후 \(\delta\)를 찾지만, 균등연속은 \(\delta\)를 먼저 찾은 후 모든 \(x, y\)에 적용함.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 함수 $f(x) = \sin x$는 실수 전체에서 균등연속인가?</div>
+    <div class="answer-box"><b>정답</b> : 예 (도함수 \(\cos x\)가 유계이므로 립쉬츠 연속임)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 닫힌 유계 구간(컴팩트 구간)에서 연속인 함수는 반드시 균등연속이라는 정리의 명칭은?</div>
+    <div class="answer-box"><b>정답</b> : 하이네-칸토어 (Heine-Cantor) 정리</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $f(x)=x^2$이 $(0, \infty)$에서 균등연속이 아님을 보이기 위해, $|x_n - y_n| \to 0$이지만 $|x_n^2 - y_n^2| \ge 1$인 두 수열을 예로 드시오.</div>
+    <div class="solution">$x_n = n + 1/n, y_n = n$으로 잡으면 $x_n - y_n = 1/n \to 0$이지만 $x_n^2 - y_n^2 = 2 + 1/n^2 > 2$이다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. $f$가 균등연속이면, 코시 수열 $\{x_n\}$에 대해 $\{f(x_n)\}$은 항상 어떤 수열이 되는가?</div>
+    <div class="answer-box"><b>정답</b> : 코시 수열 (Cauchy sequence)</div>
+  </div>
+
+  <h2>6. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $f$가 $(a, b)$에서 균등연속이면, 양 끝점에서의 극한 $\lim_{x \to a^+} f(x)$와 $\lim_{x \to b^-} f(x)$가 반드시 존재함을 설명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 두 균등연속 함수의 합($f+g$)은 균등연속임을 증명하시오.</div>
+    <div class="solution">$\epsilon/2$ 논법을 사용하여 각각의 $\delta_1, \delta_2$ 중 작은 값을 택하면 됨.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $f(x) = \sqrt{x}$가 $[0, \infty)$에서 균등연속임을 증명하시오. (힌트: $[0, 1]$과 $[1, \infty)$로 나누어 생각)</div>
+    <div class="solution">$[0,1]$은 컴팩트라 균등연속, $[1,\infty)$는 도함수가 유계라 균등연속. 두 구간의 결합도 균등연속.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $f$가 균등연속이고 $\{x_n\}$이 수렴하는 수열이면, $\{f(x_n)\}$도 수렴함을 보이시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 립쉬츠 연속 함수 $f$가 $|f(x)-f(y)| \le 5|x-y|$를 만족할 때, $\epsilon$에 대한 $\delta$의 식은?</div>
+    <div class="answer-box"><b>정답</b> : \(\delta = \epsilon/5\)</div>
+  </div>
+
+  <h2>7. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $f$가 $\mathbb{R}$에서 균등연속이면, 적당한 상수 $A, B$가 존재하여 $|f(x)| \le A|x| + B$ (선형 성장 조건)가 성립함을 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $f: (0, 1] \to \mathbb{R}$이 $f(x) = \cos(1/x)$일 때, 이 함수가 균등연속이 아님을 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 균등연속 함수들의 곱($fg$)이 $\mathbb{R}$ 전체에서 항상 균등연속이 되지 않는 반례를 드시오.</div>
+    <div class="answer-box"><b>정답</b> : \(f(x)=x, g(x)=x\). 각각은 균등연속이지만 곱인 \(x^2\)은 \(\mathbb{R}\)에서 아님.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. 하이네-칸토어 정리를 '피복(Covering)' 개념을 사용하여 증명하는 아이디어를 기술하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. $f$가 $[a, \infty)$에서 연속이고 $\lim_{x \to \infty} f(x) = L$ (유한)이면, $f$는 $[a, \infty)$에서 균등연속임을 증명하시오.</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 9단계를 완료하셨습니다. 이제 여러분은 함수의 전역적 매끄러움을 다룰 수 있게 되었습니다. <br>
+    다음 10단계에서는 드디어 변화의 국소적 핵심인 <b>미분계수의 정의와 미분가능성</b>을 정복합니다.
+  </div>
+</div>
+</body>
+</html>

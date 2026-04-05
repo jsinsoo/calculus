@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 26. 다양한 급수 판정법</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  h1{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 26단계 · 급수 판정법</div>
+  <h1>26. 다양한 급수 판정법 (Tests for Convergence)</h1>
+
+  <div class="lead">
+    양항급수(모든 항이 양수인 급수)의 수렴 여부를 판단하기 위해 미적분의 성질과 급수의 구조적 비율을 이용합니다. 이 판정법들은 복잡한 무한합이 하나의 실수로 확정되는지, 아니면 무한히 커지는지를 결정하는 엄밀한 필터 역할을 합니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>적분 판정법을 통해 이상 적분과 급수의 수렴 관계를 규명한다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>비교 및 극한 비교 판정법으로 복잡한 일반항을 단순화한다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>비 판정법(Ratio Test)을 사용하여 팩토리얼 및 지수 꼴을 해결한다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>근 판정법(Root Test)으로 거듭제곱 형태의 급수를 판정한다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : $\sum \frac{1}{n^2+1}$ 처럼 직접 합을 구하기 어려운 급수의 수렴성을 어떻게 알 수 있을까?</li>
+    <li><b>탐구 1</b> : <b>적분 판정법</b> - 급수의 합을 곡선 아래의 넓이로 근사하기.</li>
+    <li><b>탐구 2</b> : <b>비교 판정법</b> - 이미 알고 있는 p-급수나 기하급수와 크기 비교하기.</li>
+    <li><b>정리</b> : <b>비 판정법 & 근 판정법</b> - 극한값 $L < 1$이면 수렴, $L > 1$이면 발산한다는 통일된 규칙.</li>
+    <li><b>적용</b> : 판정법 선택 가이드라인(Flowchart) 작성 및 복합 문제 풀이.</li>
+  </ol>
+
+  <h2>2. 핵심 판정법 요약</h2>
+
+  <div class="concept">
+    <h3>개념 1. 적분 판정법 (Integral Test)</h3>
+    <p>$f(x)$가 $[1, \infty)$에서 연속이고, 양수이며, 감소할 때 ($a_n = f(n)$):</p>
+    <div class="formula">
+      $$\int_{1}^{\infty} f(x) dx \text{ 가 수렴하면 } \sum_{n=1}^{\infty} a_n \text{ 도 수렴한다.}$$
+    </div>
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. 비교 및 극한 비교 판정법</h3>
+    <ul>
+      <li><b>비교 판정법:</b> $0 \le a_n \le b_n$ 일 때, $\sum b_n$ 수렴 $\implies \sum a_n$ 수렴.</li>
+      <li><b>극한 비교 판정법 (LCT):</b> $\lim_{n \to \infty} \frac{a_n}{b_n} = c > 0$ 이면 두 급수의 수렴/발산 양상은 같다.</li>
+    </ul>
+  </div>
+
+  <div class="concept">
+    <h3>개념 3. 비 판정법 & 근 판정법</h3>
+    <div class="formula">
+      $$\text{비 판정법: } L = \lim_{n \to \infty} \left| \frac{a_{n+1}}{a_n} \right|, \quad \text{근 판정법: } L = \lim_{n \to \infty} \sqrt[n]{|a_n|}$$
+    </div>
+    <ul>
+      <li>$L < 1$: <b>절대 수렴</b></li>
+      <li>$L > 1$: <b>발산</b></li>
+      <li>$L = 1$: <b>판정 불능</b> (다른 판정법 필요)</li>
+    </ul>
+  </div>
+
+  <h2>3. 시각적 이해: 적분과 급수의 비교</h2>
+  <div class="graph-box">
+    <h3>적분 판정법의 기하학적 원리</h3>
+    
+    <p class="small">직사각형 넓이의 합(급수)이 곡선 아래의 넓이(이상 적분)에 의해 유계됨을 보여줌으로써 수렴성을 증명합니다.</p>
+  </div>
+
+  <h2>4. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $\sum \frac{1}{n^2+n}$ 에 대해 극한 비교 판정법을 쓸 때 가장 적절한 비교 대상 $b_n$은?</div>
+    <div class="answer-box"><b>정답</b> : \(b_n = \frac{1}{n^2}\) (수렴)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 비 판정법 결과 $L=0.5$가 나왔다면 이 급수는 수렴하는가?</div>
+    <div class="answer-box"><b>정답</b> : 예 (수렴)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $\sum \frac{1}{n^p}$ 가 수렴하기 위한 $p$의 범위는?</div>
+    <div class="answer-box"><b>정답</b> : \(p > 1\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\sum \frac{n^n}{n!}$ 에 가장 적합한 판정법은?</div>
+    <div class="answer-box"><b>정답</b> : 비 판정법 (Ratio Test)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 근 판정법 결과 $L=1$이 나왔을 때 내릴 수 있는 결론은?</div>
+    <div class="answer-box"><b>정답</b> : 알 수 없음 (판정 불능)</div>
+  </div>
+
+  <h2>5. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 적분 판정법을 사용하여 $\sum_{n=2}^{\infty} \frac{1}{n \ln n}$ 의 발산을 증명하시오.</div>
+    <div class="solution">$\int_2^\infty \frac{1}{x \ln x} dx = [\ln(\ln x)]_2^\infty = \infty$.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\sum \frac{n+1}{n^2 - 2}$ 의 수렴 여부를 극한 비교 판정법으로 판정하시오.</div>
+    <div class="solution">$b_n = 1/n$과 비교. $\lim (a_n/b_n) = 1 > 0$. 조화급수가 발산하므로 주어진 급수도 발산.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $\sum \frac{100^n}{n!}$ 이 수렴함을 비 판정법으로 보이시오.</div>
+    <div class="solution">$\lim \frac{100^{n+1}}{(n+1)!} \cdot \frac{n!}{100^n} = \lim \frac{100}{n+1} = 0 < 1$.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\sum \left( \frac{2n+3}{3n+2} \right)^n$ 의 수렴 여부를 판정하시오.</div>
+    <div class="solution">근 판정법 사용. $L = \lim \frac{2n+3}{3n+2} = 2/3 < 1$. 수렴.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. $\sum \frac{\ln n}{n^2}$ 의 수렴 여부를 판정하시오.</div>
+  </div>
+
+  <h2>6. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. <b>라베 판정법 (Raabe's Test):</b> 비 판정법에서 $L=1$인 경우를 해결하기 위한 확장 판정법을 서술하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\sum a_n$이 수렴하는 양항급수일 때, $\sum a_n^2$도 반드시 수렴하는지 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 스털링 근사(Stirling's Approximation)를 사용하여 $\sum \frac{n! e^n}{n^n}$ 의 발산 여부를 고찰하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\sum_{n=1}^\infty \frac{1}{n^{1+1/n}}$ 의 수렴 여부를 판정하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 비 판정법에서 $L=1$이 나오는 급수의 예시 두 가지(하나는 수렴, 하나는 발산)를 제시하시오.</div>
+    <div class="answer-box"><b>정답</b> : \(\sum \frac{1}{n}\) (발산) 와 \(\sum \frac{1}{n^2}\) (수렴)</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 26단계를 완료하셨습니다. 이제 어떤 급수를 만나도 그 운명을 판정할 수 있습니다. <br>
+    다음 27단계에서는 부호가 바뀌는 급수인 <b>교대급수와 절대 수렴</b>을 정복합니다.
+  </div>
+</div>
+</body>
+</html>

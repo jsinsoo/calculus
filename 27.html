@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 27. 교대급수와 절대 수렴</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  h1{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 27단계 · 급수 판정</div>
+  <h1>27. 교대급수와 절대 수렴 (Alternating Series)</h1>
+
+  <div class="lead">
+    항의 부호가 $+$, $-$로 번갈아 나타나는 급수를 <b>교대급수</b>라고 합니다. 양항급수에서는 발산했던 급수도 부호가 바뀌면 수렴할 수 있습니다. 이 단계에서는 수렴의 질적인 차이인 <b>절대 수렴</b>과 <b>조건부 수렴</b>을 구분하는 법을 배웁니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>교대급수 판정법(AST)의 두 가지 조건을 이해하고 적용한다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>절대 수렴과 조건부 수렴의 정의를 명확히 구분한다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>교대급수의 오차 추정 정리(Remainder)를 활용한다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>절대 수렴하는 급수의 항 재배열(Rearrangement) 성질을 이해한다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : 조화급수 $\sum 1/n$은 발산하지만, 교대조화급수 $\sum (-1)^{n-1}/n$은 왜 수렴할까?</li>
+    <li><b>탐구 1</b> : <b>교대급수 판정법 (Leibniz Test)</b> - 감소 수열과 극한값 0의 중요성.</li>
+    <li><b>탐구 2</b> : <b>절대 수렴 (Absolute Convergence)</b> - $|\sum a_n|$이 수렴하면 원래 급수도 수렴한다는 정리.</li>
+    <li><b>정리</b> : 수렴의 분류 체계 확립 (절대 수렴 $\subset$ 수렴 / 수렴하지만 절대 수렴하지 않으면 조건부 수렴).</li>
+    <li><b>적용</b> : 비 판정법(Ratio Test)의 절대값 버전을 통한 수렴 구간 탐색 예비 단계.</li>
+  </ol>
+
+  <h2>2. 핵심 정리 및 판정법</h2>
+
+  <div class="concept">
+    <h3>개념 1. 교대급수 판정법 (Alternating Series Test, AST)</h3>
+    <p>급수 $\sum_{n=1}^{\infty} (-1)^{n-1} b_n$ ($b_n > 0$)이 다음 두 조건을 만족하면 수렴합니다.</p>
+    <ul>
+      <li>$b_{n+1} \le b_n$ (모든 $n$에 대해 수열이 감소)</li>
+      <li>$\lim_{n \to \infty} b_n = 0$</li>
+    </ul>
+    
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. 절대 수렴과 조건부 수렴</h3>
+    <div class="formula">
+      $$\text{1. 절대 수렴: } \sum |a_n| \text{ 이 수렴할 때}$$
+      $$\text{2. 조건부 수렴: } \sum a_n \text{ 은 수렴하지만 } \sum |a_n| \text{ 은 발산할 때}$$
+    </div>
+    <p class="small">※ 절대 수렴은 수렴보다 훨씬 강력한 조건입니다. 절대 수렴하면 원래 급수도 반드시 수렴합니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 3. 교대급수의 오차 (Estimation)</h3>
+    <p>수렴하는 교대급수의 합 $S$와 $n$번째 부분합 $S_n$ 사이의 오차 $|R_n|$은 다음과 같습니다.</p>
+    <div class="formula">
+      $$|R_n| = |S - S_n| \le b_{n+1}$$
+    </div>
+    <p class="small">즉, 오차는 다음에 더해질 항의 절대값보다 작거나 같습니다.</p>
+  </div>
+
+  <h2>3. 시각적 이해: 수렴의 방식</h2>
+  <div class="graph-box">
+    <h3>부분합의 진동과 수착</h3>
+    
+    <p class="small">교대급수의 부분합은 극한값을 중심으로 좌우로 진동하며 점차 그 폭이 좁아져 수렴하는 형태를 띱니다.</p>
+  </div>
+
+  <h2>4. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 교대조화급수 $\sum_{n=1}^\infty \frac{(-1)^{n-1}}{n}$ 의 수렴 여부를 말하시오.</div>
+    <div class="answer-box"><b>정답</b> : 수렴 (AST 만족)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\sum a_n$이 절대 수렴하면 $\sum a_n$은 반드시 수렴하는가?</div>
+    <div class="answer-box"><b>정답</b> : 예</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $\sum \frac{(-1)^n}{n^2}$ 은 절대 수렴하는가?</div>
+    <div class="answer-box"><b>정답</b> : 예 (\(\sum \frac{1}{n^2}\)이 수렴하므로)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. AST 조건 중 \(\lim_{n \to \infty} b_n = 0\)이 만족되지 않으면 급수는 어떻게 되는가?</div>
+    <div class="answer-box"><b>정답</b> : 발산 (일반항 판정법에 의해)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 수렴하지만 절대 수렴하지 않는 급수를 무엇이라 부르는가?</div>
+    <div class="answer-box"><b>정답</b> : 조건부 수렴 (Conditionally Convergent)</div>
+  </div>
+
+  <h2>5. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $\sum_{n=1}^\infty \frac{(-1)^n \ln n}{n}$ 의 수렴 여부를 판정하시오.</div>
+    <div class="solution">\(f(x) = \frac{\ln x}{x}\)는 \(x > e\)에서 감소하고 극한값이 0이므로 AST에 의해 수렴. 그러나 절대값은 발산하므로 조건부 수렴.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 교대급수 $\sum_{n=1}^\infty \frac{(-1)^{n-1}}{n!}$ 을 소수점 셋째 자리까지 정확히 구하기 위해 몇 개의 항이 필요한가?</div>
+    <div class="solution">\(|R_n| \le \frac{1}{(n+1)!} < 0.001\) 인 \(n\)을 찾음. \(6! = 720\), \(7! = 5040\)이므로 \(n=6\).</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $\sum \frac{\cos n}{n^2}$ 의 절대 수렴 여부를 판정하시오.</div>
+    <div class="solution">\(|\frac{\cos n}{n^2}| \le \frac{1}{n^2}\). 비교 판정법에 의해 절대 수렴.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\sum \frac{(-1)^n}{\sqrt{n}}$ 의 수렴 및 절대 수렴 여부를 판정하시오.</div>
+    <div class="answer-box"><b>정답</b> : 조건부 수렴</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 다음 중 절대 수렴하는 것은? (a) $\sum \frac{(-1)^n}{n}$, (b) $\sum \frac{(-2)^n}{n!}$, (c) $\sum \frac{(-1)^n}{\sqrt[3]{n}}$</div>
+    <div class="answer-box"><b>정답</b> : (b)</div>
+  </div>
+
+  <h2>6. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. <b>리만 재배열 정리 (Riemann Rearrangement Theorem):</b> 조건부 수렴하는 급수는 항의 순서를 적절히 바꾸어 임의의 실수 $L$로 수렴하게 만들 수 있음을 설명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. <b>디리클레 판정법 (Dirichlet's Test):</b> AST를 포함하는 더 일반적인 수렴 판정법의 정의를 서술하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 절대 수렴하는 두 급수의 <b>코시 곱(Cauchy Product)</b>도 수렴하는지 논하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\sum_{n=1}^\infty (-1)^n \left( \sqrt{n+1} - \sqrt{n} \right)$ 의 수렴 여부를 판정하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. $\sum a_n$이 절대 수렴하면 $\sum \frac{a_n}{1+a_n}$ 도 절대 수렴하는지 증명하시오.</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 27단계를 완료하셨습니다. 이제 수렴의 진정한 의미를 깊이 있게 파악하게 되었습니다. <br>
+    다음 28단계에서는 숫자가 아닌 변수 $x$를 포함하는 급수인 <b>멱급수(Power Series)</b>의 세계로 들어갑니다.
+  </div>
+</div>
+</body>
+</html>

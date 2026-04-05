@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 22. 곡선의 길이와 회전체의 겉넓이</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  h1{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 22단계 · 적분의 응용</div>
+  <h1>22. 곡선의 길이와 회전체의 겉넓이</h1>
+
+  <div class="lead">
+    적분은 평면의 넓이를 구하는 것을 넘어, 구불구불한 <b>곡선의 길이(Arc Length)</b>를 재고, 이를 회전시켜 만든 <b>입체의 표면적(Surface Area)</b>을 계산하는 데 사용됩니다. 미세한 직선 조각($ds$)들의 합으로 곡선을 이해하는 것이 핵심입니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>미소 길이 요소 $ds$의 유도 과정을 이해하고 곡선의 길이 공식을 익힌다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>매개변수 방정식으로 표현된 곡선의 길이를 계산할 수 있다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>회전체 겉넓이 공식에서 $2\pi r$의 기하학적 의미를 파악한다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>계산 과정에서 나타나는 무리함수 적분을 적절한 기법으로 해결한다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : 실을 구부려 만든 모양의 길이를 어떻게 수학적으로 엄밀하게 잴 수 있을지 토론.</li>
+    <li><b>탐구 1</b> : 피타고라스 정리 $ds^2 = dx^2 + dy^2$로부터 적분식 $L = \int \sqrt{1+(f')^2} dx$ 유도.</li>
+    <li><b>탐구 2</b> : 매개변수 곡선 $x=f(t), y=g(t)$에서의 길이 요소 $ds = \sqrt{\dot{x}^2 + \dot{y}^2} dt$ 학습.</li>
+    <li><b>정리</b> : 회전체 겉넓이는 미소 원뿔대(Frustum)의 옆넓이들을 합친 것임을 이해.</li>
+    <li><b>적용</b> : 현수선(Catenary)이나 원의 둘레 등 실제 곡선의 길이 산출 예제 풀이.</li>
+  </ol>
+
+  <h2>2. 핵심 공식 정리</h2>
+
+  <div class="concept">
+    <h3>개념 1. 곡선의 길이 (Arc Length)</h3>
+    <p>함수 $y=f(x)$가 $[a, b]$에서 미분 가능하고 $f'$이 연속일 때:</p>
+    <div class="formula">
+      $$L = \int_{a}^{b} \sqrt{1 + \left[ f'(x) \right]^2} dx$$
+    </div>
+    <p>매개변수 함수 $x=x(t), y=y(t)$ ($a \le t \le b$) 인 경우:</p>
+    <div class="formula">
+      $$L = \int_{a}^{b} \sqrt{\left(\frac{dx}{dt}\right)^2 + \left(\frac{dy}{dt}\right)^2} dt$$
+    </div>
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. 회전체의 겉넓이 (Area of Surface of Revolution)</h3>
+    <p>곡선 $y=f(x)$를 $x$축 둘레로 회전시킬 때 생기는 표면적 $S$:</p>
+    <div class="formula">
+      $$S = \int 2\pi y \, ds = \int_{a}^{b} 2\pi f(x) \sqrt{1 + \left[ f'(x) \right]^2} dx$$
+    </div>
+    <p>※ $y$축 둘레로 회전시키는 경우 반지름이 $x$가 되므로 $2\pi x \, ds$를 적분합니다.</p>
+  </div>
+
+  <h2>3. 시각적 이해: 미소 요소 ds</h2>
+  <div class="graph-box">
+    <h3>곡선 위의 미소 조각</h3>
+    
+    <p class="small">곡선을 아주 짧게 자르면 직선처럼 보입니다. 이 짧은 선분 $ds$의 길이는 $\sqrt{dx^2 + dy^2}$이며, 이를 모두 더한 것이 전체 길이 $L$입니다.</p>
+  </div>
+
+  <div class="graph-box">
+    <h3>회전체 겉넓이의 구성</h3>
+    
+    <p class="small">각 미소 조각 $ds$가 회전하며 만드는 띠의 넓이는 $2\pi \times (\text{반지름}) \times ds$입니다.</p>
+  </div>
+
+  <h2>4. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $y = 2x + 3$의 $x=0$부터 $x=1$까지의 길이를 공식을 사용하여 구하시오.</div>
+    <div class="answer-box"><b>정답</b> : \(\sqrt{5}\) (직선이므로 \(\sqrt{1^2 + 2^2}\)와 일치)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 곡선의 길이 요소 $ds$를 $x$에 대한 미분식으로 표현하시오.</div>
+    <div class="answer-box"><b>정답</b> : \(\sqrt{1 + (dy/dx)^2} dx\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $x = \cos t, y = \sin t$ ($0 \le t \le 2\pi$)인 원의 둘레 길이를 매개변수 공식으로 구하시오.</div>
+    <div class="answer-box"><b>정답</b> : \(2\pi\) (\(\int_0^{2\pi} \sqrt{(-\sin t)^2 + (\cos t)^2} dt = \int_0^{2\pi} 1 dt\))</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $y = f(x)$를 $y$축 둘레로 회전시킬 때 겉넓이 공식에 들어가는 반지름 $r$은?</div>
+    <div class="answer-box"><b>정답</b> : \(x\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 겉넓이 적분에서 피적분 함수에 $\sqrt{1+(f')^2}$가 곱해지는 이유는?</div>
+    <div class="answer-box"><b>정답</b> : 회전하는 대상이 수평 선분이 아니라 기울어진 곡선 조각(\(ds\))이기 때문.</div>
+  </div>
+
+  <h2>5. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $y = \frac{2}{3}x^{3/2}$의 $x=0$에서 $x=3$까지의 길이를 구하시오.</div>
+    <div class="solution">$y' = x^{1/2} \implies (y')^2 = x$. $L = \int_0^3 \sqrt{1+x} dx = [\frac{2}{3}(1+x)^{3/2}]_0^3 = \frac{2}{3}(8-1) = 14/3$.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $y = \cosh x$ (현수선)의 $x=0$에서 $x=a$까지의 길이를 구하시오.</div>
+    <div class="solution">$y' = \sinh x, 1+\sinh^2 x = \cosh^2 x$. $\int_0^a \cosh x dx = \sinh a$.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $y = \sqrt{4-x^2}$ (상반원)을 $x$축 둘레로 회전시켜 얻은 구의 겉넓이가 $4\pi r^2$임을 보이시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $y = x^3$을 $x=0$에서 $x=1$까지 $x$축 둘레로 회전시킨 겉넓이를 구하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. $x = t^2, y = t^3$ ($0 \le t \le 1$)인 곡선의 길이를 구하시오.</div>
+  </div>
+
+  <h2>6. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 극좌표(Polar Coordinates) $r = f(\theta)$로 주어진 곡선의 길이 공식 $L = \int \sqrt{r^2 + (dr/d\theta)^2} d\theta$를 유도하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. <b>가브리엘의 뿔(Gabriel's Horn):</b> $y=1/x$ ($x \ge 1$)를 $x$축 회전시켰을 때 부피는 유한하지만 겉넓이는 무한함을 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. <b>파푸스-굴딘 정리(Pappus's Centroid Theorem)</b>를 사용하여 회전체 겉넓이를 구하는 원리를 설명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. 곡선의 길이 적분이 초등함수로 표현되지 않는 경우(예: 타원 적분)의 수치적 접근법을 논하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 사이클로이드(Cycloid) $x = a(t-\sin t), y = a(1-\cos t)$ 한 아치의 길이를 구하시오.</div>
+    <div class="answer-box"><b>정답</b> : \(8a\)</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 22단계를 완료하셨습니다. 이제 여러분은 실세계의 곡선과 입체의 표면을 수학적으로 측정할 수 있습니다. <br>
+    다음 23단계에서는 적분의 또 다른 물리적 응용인 <b>물리적 모멘트와 질량 중심</b>을 정복합니다.
+  </div>
+</div>
+</body>
+</html>

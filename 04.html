@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 04. 상한·하한 (Supremum, Infimum)</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  h1{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 3단계 · 해석학 심화</div>
+  <h1>04. 상한·하한 (Supremum, Infimum)</h1>
+
+  <div class="lead">
+    최대값(Maximum)과 최소값(Minimum)은 집합 안에 존재해야 한다는 제약이 있습니다. 
+    하지만 미적분학에서 다루는 많은 집합(예: 열린 구간)은 끝점을 포함하지 않습니다. 
+    이러한 한계를 극복하기 위해 도입된 개념이 바로 <b>상한(Least Upper Bound)</b>과 <b>하한(Greatest Lower Bound)</b>입니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>유계 집합에 대하여 상한(Sup)과 하한(Inf)을 엄밀한 부등식으로 정의할 수 있다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>상한과 최대값, 하한과 최소값의 차이를 반례를 통해 설명할 수 있다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>임의의 양수 $\epsilon$을 이용한 상한의 논리적 판정법을 익힌다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>집합의 연산(합, 실수배)에 따른 상한·하한의 성질을 증명할 수 있다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : "구간 $(0, 1)$에서 가장 큰 수는 무엇인가?"라는 질문을 통해 최대값이 존재하지 않는 상황을 제시한다.</li>
+    <li><b>탐구 1</b> : 상계(Upper Bound) 집합을 정의하고, 그 중 최소원소로서의 상한을 정의한다.</li>
+    <li><b>탐구 2</b> : 상한의 $\epsilon$-논법: "상한보다 조금이라도 작은 값은 상계가 될 수 없다"는 논리를 분석한다.</li>
+    <li><b>정리</b> : 주요 집합들(구간, 수열의 집합)의 상한과 하한을 직접 계산한다.</li>
+    <li><b>확장</b> : 완비성 공리와 연결하여 실수의 연속적인 성질이 상한의 존재를 보장함을 상기한다.</li>
+  </ol>
+
+  <h2>2. 개념 상세 설명</h2>
+
+  <div class="concept">
+    <h3>개념 1. 상한(Supremum)의 엄밀한 정의</h3>
+    <p>
+      실수 집합의 부분집합 $S$에 대하여 다음 두 조건을 만족하는 실수 $s$를 $S$의 <b>상한</b>이라 하고 $s = \sup S$라 쓴다.
+    </p>
+    <div class="formula">
+      1. (상계 조건) $\forall x \in S, x \le s$ <br>
+      2. (최소성 조건) $s' < s$ 이면, $x > s'$ 인 $x \in S$ 가 존재한다.
+    </div>
+    <p>두 번째 조건은 "어떠한 $s$보다 작은 값도 $S$의 상계가 될 수 없다"는 뜻입니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. $\epsilon$을 이용한 판정법 (필수 암기)</h3>
+    <p>실제 증명에서는 다음 형식을 가장 많이 사용합니다.</p>
+    <div class="formula">
+      $$s = \sup S \iff \begin{cases} (1) \,\, \forall x \in S, x \le s \\ (2) \,\, \forall \epsilon > 0, \exists x \in S \text{ s.t. } x > s - \epsilon \end{cases}$$
+    </div>
+    <p>이는 상한 $s$에서 아주 미세한 $\epsilon$만큼만 왼쪽으로 가도, 그 사이($s-\epsilon$과 $s$ 사이)에 집합 $S$의 원소가 반드시 존재함을 의미합니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 3. 상한 vs 최대값</h3>
+    <ul>
+      <li><b>최대값($\max$):</b> 상한이면서 동시에 집합의 원소인 경우 ($\sup S \in S$).</li>
+      <li><b>상한($\sup$):</b> 집합에 포함되지 않아도 존재할 수 있음 (예: $\sup(0, 1) = 1$).</li>
+    </ul>
+  </div>
+
+  <h2>3. 시각화 자료</h2>
+  <div class="two-col">
+    <div class="graph-box">
+      <h3>시각화 1. 상한의 ε-접근성</h3>
+      
+      <svg viewBox="0 0 400 120" width="100%">
+        <line x1="20" y1="60" x2="380" y2="60" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="80" y1="60" x2="280" y2="60" stroke="#3b82f6" stroke-width="6" stroke-linecap="round"/>
+        <text x="150" y="45" fill="#3b82f6" font-weight="bold">집합 S</text>
+        <circle cx="280" cy="60" r="5" fill="#ef4444"/>
+        <text x="270" y="90" fill="#ef4444" font-weight="bold">sup S = s</text>
+        <path d="M 240 60 L 280 60" stroke="#fbbf24" stroke-width="10" stroke-opacity="0.4"/>
+        <text x="235" y="45" fill="#d97706" font-size="12">s - ε</text>
+        <circle cx="260" cy="60" r="3" fill="#065f46"/>
+        <text x="250" y="75" fill="#065f46" font-size="11">원소 x</text>
+      </svg>
+      <p class="small">상한 $s$에서 $\epsilon$만큼 내려온 지점보다 큰 집합 원소 $x$가 반드시 존재해야 합니다.</p>
+    </div>
+
+    <div class="graph-box">
+      <h3>시각화 2. 하한(Infimum)</h3>
+      <p class="small">하한은 집합을 아래에서 받쳐주는 가장 큰 값입니다.</p>
+      <svg viewBox="0 0 400 80" width="100%">
+        <line x1="20" y1="40" x2="380" y2="40" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="120" y1="40" x2="320" y2="40" stroke="#10b981" stroke-width="6"/>
+        <circle cx="120" cy="40" r="5" fill="#ef4444"/>
+        <text x="110" y="70" fill="#ef4444" font-weight="bold">inf S</text>
+      </svg>
+      <p class="small">$\inf S = -\sup(-S)$ 의 관계가 성립합니다.</p>
+    </div>
+  </div>
+
+  <h2>4. 각각의 개념 예시 문제</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>집합 $S$</th>
+        <th>상한 ($\sup S$)</th>
+        <th>하한 ($\inf S$)</th>
+        <th>설명</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>$\{x \in \mathbb{R} \mid 2 < x \le 5\}$</td>
+        <td>5</td>
+        <td>2</td>
+        <td>$\max=5$ 존재, $\min$ 없음</td>
+      </tr>
+      <tr>
+        <td>$\{\frac{n-1}{n} \mid n \in \mathbb{N} \}$</td>
+        <td>1</td>
+        <td>0</td>
+        <td>$\{0, 1/2, 2/3, \dots\} \to 1$</td>
+      </tr>
+      <tr>
+        <td>$\{x \in \mathbb{Q} \mid x^2 < 3\}$</td>
+        <td>$\sqrt{3}$</td>
+        <td>$-\sqrt{3}$</td>
+        <td>유리수 집합이지만 상한은 무리수</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. 집합 $S = (3, 7]$ 에 대하여 $\sup S$와 $\inf S$를 각각 구하시오.</div>
+    <div class="answer-box"><b>정답</b> : \(\sup S = 7, \inf S = 3\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 집합 $S = \{1, 2, 3, 4\}$ 처럼 원소의 개수가 유한한 집합에서 상한은 항상 무엇과 일치하는가?</div>
+    <div class="answer-box"><b>정답</b> : 최대값 (Maximum)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $\inf S = 5$ 일 때, $S$의 모든 원소 $x$가 만족해야 하는 부등식은?</div>
+    <div class="answer-box"><b>정답</b> : \(x \ge 5\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\sup S = 10$ 이지만 $10 \notin S$ 인 집합의 예시를 하나 쓰시오.</div>
+    <div class="answer-box"><b>정답</b> : \([0, 10)\) 또는 \(\{10 - \frac{1}{n} \mid n \in \mathbb{N} \}\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 공집합이 아닌 실수 집합 $S$가 아래로 유계(bounded below)이면 반드시 무엇이 존재하는가?</div>
+    <div class="answer-box"><b>정답</b> : 하한 (Infimum)</div>
+  </div>
+
+  <h2>6. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $S = \{ \frac{(-1)^n}{n} \mid n \in \mathbb{N} \}$ 의 상한과 하한을 구하시오.</div>
+    <div class="solution">원소를 나열하면 $\{-1, 1/2, -1/3, 1/4, \dots\}$ 이다. 가장 큰 값은 $1/2$, 가장 작은 값은 $-1$이다.</div>
+    <div class="answer-box"><b>정답</b> : \(\sup S = 1/2, \inf S = -1\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 집합 $A$의 상한이 $a$이고 집합 $B$의 상한이 $b$일 때, $C = \{x+y \mid x \in A, y \in B\}$의 상한이 $a+b$임을 증명하는 핵심 아이디어는?</div>
+    <div class="solution">$x \le a, y \le b \implies x+y \le a+b$ 이므로 $a+b$는 상계이다. 또한 임의의 $\epsilon$에 대해 $x > a-\epsilon/2, y > b-\epsilon/2$인 원소들이 존재하므로 $x+y > a+b-\epsilon$ 이 성립한다.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $S = \{ x \in \mathbb{R} \mid x^2 + x < 6 \}$ 의 상한을 구하시오.</div>
+    <div class="solution">$x^2+x-6 < 0 \implies (x+3)(x-2) < 0 \implies -3 < x < 2$</div>
+    <div class="answer-box"><b>정답</b> : \(2\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $S$가 유계집합이고 $k > 0$일 때, $\sup(kS) = k \sup S$ 임을 보이시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 상한의 정의를 이용하여 "$\sup S$는 유일하다"는 것을 증명하시오.</div>
+  </div>
+
+  <h2>7. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $A, B$가 공집합이 아닌 유계 집합일 때, $\sup(A \cup B) = \max\{\sup A, \sup B\}$ 임을 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. 수열 $x_n$이 $x_1 = \sqrt{2}, x_{n+1} = \sqrt{2+x_n}$으로 정의될 때, 이 수열의 항들의 집합의 상한을 구하시오.</div>
+    <div class="solution">단조증가하고 위로 유계임을 보여야 한다. 극한값 $L = \sqrt{2+L} \implies L^2-L-2=0 \implies L=2$.</div>
+    <div class="answer-box"><b>정답</b> : \(2\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $\inf S = s$ 일 필요충분조건이 $\forall \epsilon > 0, \exists x \in S \text{ s.t. } x < s + \epsilon$ 임을 논리적으로 설명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $f, g$가 구간 $I$에서 유계인 함수일 때, $\sup_{x \in I} (f(x) + g(x)) \le \sup_{x \in I} f(x) + \sup_{x \in I} g(x)$ 임을 증명하고, 등호가 성립하지 않는 반례를 드시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 유리수 집합 $\mathbb{Q}$ 내에서는 상한 성질(LUB Property)이 만족되지 않음을 $\sqrt{2}$를 이용하여 엄밀히 서술하시오.</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 3단계를 완료하셨습니다. 이제 여러분은 '가장 큰 수'가 존재하지 않을 때도 그 집합의 '천장'을 정의할 수 있게 되었습니다. <br>
+    다음 4단계에서는 <b>수열의 극한 ($\epsilon-N$ 정의)</b>으로 나아갑니다.
+  </div>
+</div>
+</body>
+</html>

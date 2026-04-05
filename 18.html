@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 18. 치환적분법 (Substitution Rule)</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  h1{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 18단계 · 적분 기술</div>
+  <h1>18. 치환적분법 (Substitution Rule)</h1>
+
+  <div class="lead">
+    <b>치환적분법</b>은 미분의 <b>연쇄법칙(Chain Rule)</b>을 거꾸로 적용한 것입니다. 복잡하게 얽힌 합성함수의 구조에서 '내부 함수'를 새로운 변수로 치환함으로써, 적분하기 쉬운 기본 형태로 변환하는 것이 핵심입니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>부정적분에서 치환을 통해 미분 형식(Differential)을 올바르게 변환한다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>정적분 시 치환 변수에 맞춰 적분 구간을 변경하는 습관을 들인다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>유리함수, 무리함수 등 형태별 최적의 치환 대상을 찾는 직관을 기른다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>대칭성(우함수/기함수)과 치환적분의 관계를 파악한다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : $\int (2x+1)^{10} dx$를 전개하지 않고 푸는 방법은 없을까? 라는 의문 제시.</li>
+    <li><b>탐구 1</b> : 부정적분의 치환 - $u = g(x)$로 두었을 때 $du = g'(x)dx$가 되는 과정 이해.</li>
+    <li><b>탐구 2</b> : 정적분의 치환 - 변수가 바뀌면 '동네(구간)'도 바뀐다는 원리 강조.</li>
+    <li><b>정리</b> : 자주 쓰이는 치환 패턴(지수함수의 지수, 삼각함수의 각도, 분모의 식 등) 정리.</li>
+    <li><b>적용</b> : 치환을 두 번 이상 하거나, 삼각치환(기초)으로 넘어가는 가교 마련.</li>
+  </ol>
+
+  <h2>2. 개념 상세 설명</h2>
+
+  <div class="concept">
+    <h3>개념 1. 부정적분의 치환적분법</h3>
+    <p>$u = g(x)$가 미분 가능하고 그 치역이 구간 $I$이며, $f$가 $I$에서 연속이면:</p>
+    <div class="formula">
+      $$\int f(g(x))g'(x) dx = \int f(u) du$$
+    </div>
+    <p>적분 후에는 반드시 $u$를 다시 $x$에 관한 식으로 되돌려 놓아야 합니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. 정적분의 치환적분법</h3>
+    <p>$g'$이 $[a, b]$에서 연속이고 $f$가 $g$의 치역에서 연속이면:</p>
+    <div class="formula">
+      $$\int_{a}^{b} f(g(x))g'(x) dx = \int_{g(a)}^{g(b)} f(u) du$$
+    </div>
+    <p>※ 정적분에서는 원래 변수로 되돌릴 필요 없이, 바뀐 구간을 사용하여 바로 계산합니다.</p>
+  </div>
+
+  <div class="concept">
+    <h3>개념 3. 대칭성과 적분</h3>
+    <p>치환적분을 통해 다음의 유용한 성질을 유도할 수 있습니다.</p>
+    <ul>
+      <li><b>우함수 ($f(-x)=f(x)$):</b> $\int_{-a}^{a} f(x)dx = 2\int_{0}^{a} f(x)dx$</li>
+      <li><b>기함수 ($f(-x)=-f(x)$):</b> $\int_{-a}^{a} f(x)dx = 0$</li>
+    </ul>
+  </div>
+
+  <h2>3. 시각적 이해와 전략</h2>
+  <div class="two-col">
+    <div class="graph-box">
+      <h3>시각화 1. 변수 변환의 기하학</h3>
+      <p class="small">$x$축에서의 구간 $[a, b]$가 $u=g(x)$라는 매핑을 통해 $u$축의 구간 $[g(a), g(b)]$로 변환됩니다. 이때 $g'(x)$는 두 구간 사이의 '신축 비율' 역할을 합니다.</p>
+      
+    </div>
+  </div>
+
+  <h2>4. 주요 치환 전략 (Strategy)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>피적분함수 형태</th>
+        <th>치환 후보 ($u$)</th>
+        <th>비고</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>$f(g(x)) \cdot g'(x)$</td>
+        <td>$g(x)$</td>
+        <td>가장 전형적인 형태</td>
+      </tr>
+      <tr>
+        <td>$\frac{f'(x)}{f(x)}$</td>
+        <td>$f(x)$</td>
+        <td>결과값은 $\ln |f(x)| + C$</td>
+      </tr>
+      <tr>
+        <td>$f(\ln x) \cdot \frac{1}{x}$</td>
+        <td>$\ln x$</td>
+        <td>$du = \frac{1}{x}dx$ 활용</td>
+      </tr>
+      <tr>
+        <td>$x \sqrt{ax^2 + b}$</td>
+        <td>$ax^2 + b$</td>
+        <td>근호 안의 식 치환</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $\int (3x - 2)^5 dx$ 를 치환을 이용해 구하시오.</div>
+    <div class="solution">$u = 3x-2, du = 3dx \implies \int u^5 \cdot \frac{1}{3} du = \frac{1}{18}u^6$.</div>
+    <div class="answer-box"><b>정답</b> : \(\frac{1}{18}(3x-2)^6 + C\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\int \frac{2x}{x^2+1} dx$ 를 계산하시오.</div>
+    <div class="answer-box"><b>정답</b> : \(\ln(x^2+1) + C\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 정적분 $\int_0^1 e^{2x} dx$ 를 치환하여 계산할 때, 바뀐 적분 구간은?</div>
+    <div class="answer-box"><b>정답</b> : \([0, 2]\) (\(u=2x\)로 치환 시)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\int \sin(5x) dx$ 의 결과는?</div>
+    <div class="answer-box"><b>정답</b> : \(-\frac{1}{5}\cos(5x) + C\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. $\int_{-3}^3 x^5 \sqrt{x^2+1} dx$ 의 값은? (힌트: 대칭성)</div>
+    <div class="answer-box"><b>정답</b> : 0 (피적분함수가 기함수임)</div>
+  </div>
+
+  <h2>6. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $\int \frac{(\ln x)^2}{x} dx$ 를 구하시오.</div>
+    <div class="solution">$u=\ln x$ 치환. $\int u^2 du = \frac{1}{3}u^3$.</div>
+    <div class="answer-box"><b>정답</b> : \(\frac{1}{3}(\ln x)^3 + C\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\int_0^{\sqrt{\pi}} x \sin(x^2) dx$ 의 값을 구하시오.</div>
+    <div class="solution">$u=x^2, du=2xdx$. 구간 $[0, \pi]$. $\frac{1}{2} \int_0^{\pi} \sin u du = \frac{1}{2}[-\cos u]_0^{\pi} = \frac{1}{2}(1 - (-1)) = 1$.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $\int \tan x dx$ 를 치환적분을 이용해 유도하시오.</div>
+    <div class="solution">$\int \frac{\sin x}{\cos x} dx$. $u=\cos x$ 두면 $du = -\sin x dx$. $-\int \frac{1}{u} du = -\ln|\cos x|$.</div>
+    <div class="answer-box"><b>정답</b> : \(\ln|\sec x| + C\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\int e^x \sqrt{1+e^x} dx$ 를 계산하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. $\int_1^2 \frac{e^{1/x}}{x^2} dx$ 의 값을 구하시오.</div>
+  </div>
+
+  <h2>7. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $f$가 연속일 때, $\int_a^b f(x)dx = \int_a^b f(a+b-x)dx$ 임을 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\int \frac{1}{x \ln x \ln(\ln x)} dx$ 를 구하시오.</div>
+    <div class="answer-box"><b>정답</b> : \(\ln|\ln(\ln x)| + C\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 유리함수의 적분에서 분모의 차수가 분자의 차수보다 1 높을 때 치환적분이 유리한 이유를 논하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\int_0^{\pi/2} \frac{\sin^n x}{\sin^n x + \cos^n x} dx$ 의 값을 치환을 이용해 구하시오. (상당히 유명한 테크닉)</div>
+    <div class="answer-box"><b>정답</b> : \(\pi/4\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 이상적분(Improper Integral) $\int_0^\infty \frac{e^{-1/x}}{x^2} dx$ 의 수렴 여부를 치환을 통해 판정하고 값을 구하시오.</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 18단계를 완료하셨습니다. 이제 복잡한 함수를 단순하게 바꾸는 눈을 가졌습니다. <br>
+    다음 19단계에서는 또 하나의 강력한 적분 도구, <b>부분적분법(Integration by Parts)</b>을 정복합니다.
+  </div>
+</div>
+</body>
+</html>

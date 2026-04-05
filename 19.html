@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>미적분학 30단계 - 19. 부분적분법 (Integration by Parts)</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  body{
+    font-family:"Pretendard","Noto Sans KR",Arial,sans-serif;
+    line-height:1.76;
+    color:#1f2937;
+    margin:0;
+    background:#f7fafc;
+    font-size:17px;
+  }
+  .page{
+    max-width:1140px;
+    margin:0 auto;
+    background:white;
+    padding:42px 56px 80px;
+    box-shadow:0 8px 30px rgba(0,0,0,.08);
+  }
+  h1{font-size:2.25rem; margin:0 0 10px; color:#0f172a;}
+  h2{font-size:1.58rem; margin-top:36px; padding-bottom:8px; border-bottom:3px solid #dbeafe; color:#1d4ed8;}
+  h3{font-size:1.2rem; color:#0f172a; margin-top:25px;}
+  .lead{
+    font-size:1.05rem; background:linear-gradient(135deg,#eff6ff,#f8fafc);
+    padding:18px 20px; border-left:6px solid #3b82f6; border-radius:12px;
+  }
+  .badge{
+    display:inline-block; padding:5px 10px; border-radius:999px;
+    background:#dbeafe; color:#1d4ed8; font-weight:700; font-size:.9rem; margin-bottom:10px;
+  }
+  .goal-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:14px; margin:18px 0;
+  }
+  .card{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:14px; padding:16px 18px;
+  }
+  .blue{background:#eff6ff;border-color:#bfdbfe;}
+  .green{background:#ecfdf5;border-color:#a7f3d0;}
+  .yellow{background:#fffbeb;border-color:#fde68a;}
+  .pink{background:#fdf2f8;border-color:#fbcfe8;}
+  .formula{
+    background:#111827; color:white; padding:18px 20px; border-radius:14px;
+    margin:16px 0; overflow-x:auto;
+  }
+  .concept{
+    margin:18px 0 24px; padding:18px; border-radius:16px;
+    background:#fafafa; border:1px solid #e5e7eb;
+  }
+  .problem{
+    margin:14px 0; padding:14px 16px; border-radius:12px;
+    background:#ffffff; border:1px solid #e5e7eb;
+  }
+  .q{font-weight:700; color:#111827; margin-bottom:8px;}
+  .solution{
+    background:#f8fafc; border-left:5px solid #60a5fa;
+    padding:12px 14px; margin-top:10px; border-radius:10px;
+  }
+  .answer-box{
+    background:#f0fdf4; border:1px solid #86efac; border-radius:12px;
+    padding:12px 14px; margin-top:10px;
+  }
+  .graph-box{
+    background:#f8fafc; border:1px solid #e5e7eb; border-radius:16px; padding:14px;
+  }
+  .small{font-size:.95rem;color:#475569;}
+  .footer{margin-top:44px; color:#64748b; font-size:.92rem; text-align:center;}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">미적분학 30단계 · 19단계 · 적분 기술</div>
+  <h1>19. 부분적분법 (Integration by Parts)</h1>
+
+  <div class="lead">
+    <b>부분적분법</b>은 곱의 미분법 $[uv]' = u'v + uv'$을 적분 형태로 재구성한 것입니다. 한 함수는 미분하여 단순화하고, 다른 함수는 적분하여 전체 식을 다루기 쉬운 형태로 변환합니다. 특히 로그함수, 다항함수, 삼각함수, 지수함수가 섞여 있을 때 위력을 발휘합니다.
+  </div>
+
+  <h2>1. 개념 기반 목표 지향 수업 지도안</h2>
+  <div class="goal-grid">
+    <div class="card blue"><b>수업 목표 1</b><br>부분적분 공식의 유도 과정을 이해하고 기본 공식을 암기한다.</div>
+    <div class="card green"><b>수업 목표 2</b><br>LIATE 법칙을 활용하여 미분할 함수(u)를 전략적으로 선택한다.</div>
+    <div class="card yellow"><b>수업 목표 3</b><br>Tabular Method(도표 적분법)를 익혀 반복적인 부분적분을 빠르게 수행한다.</div>
+    <div class="card pink"><b>수업 목표 4</b><br>적분 결과가 자기 자신으로 돌아오는 순환형(Circular) 적분을 해결한다.</div>
+  </div>
+
+  <h3>수업 흐름</h3>
+  <ol>
+    <li><b>도입</b> : $\int x \cos x dx$처럼 치환적분으로 해결되지 않는 곱 형태의 적분 문제를 제시.</li>
+    <li><b>탐구 1</b> : 곱의 미분법에서 $\int u dv = uv - \int v du$ 공식 유도하기.</li>
+    <li><b>탐구 2</b> : <b>LIATE 법칙</b>(Log, Inverse Trig, Algebraic, Trig, Exponential) 우선순위 학습.</li>
+    <li><b>정리</b> : 정적분에서의 부분적분 적용 시 구간 처리 주의점 확인.</li>
+    <li><b>적용</b> : $\ln x$의 적분과 같이 함수가 하나인 것처럼 보이지만 부분적분이 필요한 사례 분석.</li>
+  </ol>
+
+  <h2>2. 개념 상세 설명</h2>
+
+  <div class="concept">
+    <h3>개념 1. 부분적분 기본 공식</h3>
+    <p>두 함수 $u(x)$와 $v(x)$가 미분 가능할 때:</p>
+    <div class="formula">
+      $$\int u dv = uv - \int v du$$
+    </div>
+    <p>정적분의 경우:</p>
+    <div class="formula">
+      $$\int_{a}^{b} u(x)v'(x) dx = [u(x)v(x)]_{a}^{b} - \int_{a}^{b} v(x)u'(x) dx$$
+    </div>
+  </div>
+
+  <div class="concept">
+    <h3>개념 2. 미분할 함수 선택 전략 (LIATE)</h3>
+    <p>어떤 함수를 $u$로 잡느냐가 적분의 성패를 결정합니다. 왼쪽으로 갈수록 $u$로 선택하기 좋습니다.</p>
+    <ul>
+      <li><b>L</b>ogarithmic (로그함수: $\ln x$)</li>
+      <li><b>I</b>nverse Trigonometric (역삼각함수: $\tan^{-1} x$)</li>
+      <li><b>A</b>lgebraic (다항함수: $x^n$)</li>
+      <li><b>T</b>rigonometric (삼각함수: $\sin x$)</li>
+      <li><b>E</b>xponential (지수함수: $e^x$)</li>
+    </ul>
+  </div>
+
+  <div class="concept">
+    <h3>개념 3. 도표 적분법 (Tabular Method)</h3>
+    <p>다항함수와 지수/삼각함수의 곱처럼 여러 번 부분적분을 해야 할 때 유용합니다. $u$는 계속 미분하고, $dv$는 계속 적분하여 대각선으로 곱한 뒤 부호를 교대로 적용합니다.</p>
+  </div>
+
+  <h2>3. 시각적 이해와 예시</h2>
+  <div class="two-col">
+    <div class="graph-box">
+      <h3>시각화 1. 부분적분의 기하학적 의미</h3>
+      
+      <p class="small">영역 $u \cdot v$ 전체에서 한쪽 적분($\int v du$)을 빼면 다른 쪽 적분($\int u dv$)이 남는다는 원리를 보여줍니다.</p>
+    </div>
+  </div>
+
+  <h2>4. 주요 유형별 전략</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>유형</th>
+        <th>예시</th>
+        <th>전략</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>단독 함수</td>
+        <td>$\int \ln x dx$</td>
+        <td>$u = \ln x, dv = 1 dx$로 설정</td>
+      </tr>
+      <tr>
+        <td>다항 $\times$ 지수/삼각</td>
+        <td>$\int x^2 e^x dx$</td>
+        <td>다항함수를 $u$로 두어 차수를 낮춤</td>
+      </tr>
+      <tr>
+        <td>지수 $\times$ 삼각</td>
+        <td>$\int e^x \sin x dx$</td>
+        <td>두 번 시행 후 이항하여 정리 (순환형)</td>
+      </tr>
+      <tr>
+        <td>역삼각함수</td>
+        <td>$\int \sin^{-1} x dx$</td>
+        <td>$u = \sin^{-1} x, dv = 1 dx$로 설정</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. 기초 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $\int x e^x dx$ 를 계산하시오.</div>
+    <div class="solution">$u=x, dv=e^xdx \implies du=dx, v=e^x$. $xe^x - \int e^x dx = xe^x - e^x + C$.</div>
+    <div class="answer-box"><b>정답</b> : \((x-1)e^x + C\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\int \ln x dx$ 의 적분 결과는?</div>
+    <div class="answer-box"><b>정답</b> : \(x\ln x - x + C\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. LIATE 법칙에 따르면 $\int x^2 \ln x dx$에서 $u$로 잡아야 할 함수는?</div>
+    <div class="answer-box"><b>정답</b> : \(\ln x\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. 정적분 $\int_0^1 x \sin x dx$를 계산할 때, $[uv]_0^1$ 부분의 값은?</div>
+    <div class="solution">$u=x, v=-\cos x \implies [-x\cos x]_0^1 = -\cos 1$.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 도표 적분법을 사용하기 가장 적합한 함수 조합은?</div>
+    <div class="answer-box"><b>정답</b> : (다항함수) \(\times\) (미분/적분이 반복되는 함수)</div>
+  </div>
+
+  <h2>6. 응용 5문항</h2>
+  <div class="problem">
+    <div class="q">1. $\int x^2 \cos x dx$ 를 도표 적분법을 사용하여 구하시오.</div>
+    <div class="solution">
+      미분: $x^2 \to 2x \to 2 \to 0$ <br>
+      적분: $\cos x \to \sin x \to -\cos x \to -\sin x$ <br>
+      결과: $x^2\sin x + 2x\cos x - 2\sin x + C$.
+    </div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\int e^x \sin x dx$ 를 구하시오. (순환형)</div>
+    <div class="solution">두 번 부분적분 하면 $I = e^x\sin x - e^x\cos x - I$ 형태가 됨. $2I = e^x(\sin x - \cos x)$.</div>
+    <div class="answer-box"><b>정답</b> : \(\frac{1}{2}e^x(\sin x - \cos x) + C\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. $\int \tan^{-1} x dx$ 를 계산하시오.</div>
+    <div class="solution">$u=\tan^{-1} x, dv=dx \implies du=\frac{1}{1+x^2}dx, v=x$. $x\tan^{-1} x - \int \frac{x}{1+x^2}dx$.</div>
+    <div class="answer-box"><b>정답</b> : \(x\tan^{-1} x - \frac{1}{2}\ln(1+x^2) + C\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\int (\ln x)^2 dx$ 를 구하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. $\int_1^e \frac{\ln x}{x^2} dx$ 의 값을 구하시오.</div>
+  </div>
+
+  <h2>7. 심화 5문항</h2>
+  <div class="problem">
+    <div class="q">1. <b>월리스 공식(Wallis Formula) 기초:</b> $\int \sin^n x dx$ 에 대한 점화식(Reduction Formula)을 부분적분으로 유도하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">2. $\int x^n e^x dx = x^n e^x - n \int x^{n-1} e^x dx$ 임을 증명하시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">3. 테일러 정리의 나머지 항 $R_n(x)$를 FTC와 부분적분을 반복 사용하여 적분 형태로 나타내시오.</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">4. $\int \sec^3 x dx$ 의 값을 부분적분법을 통해 구하시오. (상당히 까다로운 순환형)</div>
+    <div class="answer-box"><b>정답</b> : \(\frac{1}{2}(\sec x \tan x + \ln|\sec x + \tan x|) + C\)</div>
+  </div>
+
+  <div class="problem">
+    <div class="q">5. 감마 함수(Gamma Function) $\Gamma(n) = \int_0^\infty x^{n-1} e^{-x} dx$ 에 대해 $\Gamma(n+1) = n\Gamma(n)$ 임을 부분적분으로 증명하시오.</div>
+  </div>
+
+  <div class="footer">
+    미적분학 30단계 중 19단계를 완료하셨습니다. 이제 여러분은 곱셈으로 연결된 복잡한 함수들의 실타래를 풀 수 있습니다. <br>
+    다음 20단계에서는 분수 형태의 함수를 적분하는 <b>유리함수의 적분과 부분분수</b>를 정복합니다.
+  </div>
+</div>
+</body>
+</html>
